@@ -19,8 +19,8 @@ test('lets an administrator choose and restore a workspace', async ({ page }) =>
   await page.goto('/hub')
   await expect(page).toHaveURL(/\/workspace$/)
 
-  await page.getByRole('button', { name: '打开账户菜单' }).click()
-  await page.getByRole('menuitem', { name: '切换至管理控制台' }).click()
+  await page.getByRole('button', { name: '切换工作区' }).click()
+  await page.getByRole('menuitem', { name: '管理控制台' }).click()
   await expect(page).toHaveURL(/\/admin$/)
 
   await page.goto('/hub')

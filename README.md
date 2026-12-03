@@ -196,7 +196,7 @@ jimu-web/
 │   ├── app/             # 应用路由与守卫
 │   ├── assets/          # 品牌标识等静态资源
 │   ├── features/        # 按用户能力组织（auth、hub、users、roles、tenants）
-│   ├── layouts/         # AuthLayout、UserLayout 与 PortalLayout
+│   ├── layouts/         # AuthLayout、AppShell（含 PortalLayout / UserLayout 包装）
 │   ├── shared/api/      # 生成的 API 类型、client、信封解包与载荷视图模型
 │   ├── shared/auth/     # 会话存储与刷新
 │   ├── shared/components/ # 管理台列表页等跨能力复用组件
@@ -210,7 +210,7 @@ jimu-web/
 ## 验证方式
 
 - Vitest 覆盖信封解包（2xx 与真实非 2xx 业务码）、会话读写与单飞刷新、401 重试、路由守卫与会话失效跳转、工作台判定与最近选择持久化、用户/租户/角色/权限/套餐字符串 ID、登录页错误码分支、注册页开关与载荷、租户与角色列表 query 构造、用户查询与写操作、角色创建/编辑/停用、套餐分配时完整传递雪花 ID、权限目录分页、角色权限回显与整体替换、共享管理页的状态与插槽契约，以及三张管理页的权限、四态、筛选与分页纠偏。
-- Playwright 覆盖 `/hub` 分流与最近工作台恢复、管理面越权回退、旧路由重定向、管理员工作概览、用户工作区、可展开/收起且权限驱动的侧边栏、822px 双栏与窄屏单列布局，以及 jimu-dashboard 设计 token 是否按预期覆盖 Element Plus 默认值。
+- Playwright 覆盖 `/hub` 分流与最近工作台恢复、管理面越权回退、旧路由重定向、管理员工作概览、用户工作区、可展开/收起且权限驱动的分组侧栏、顶栏工作区切换与账户、822px 双栏与窄屏单列布局，以及 jimu-dashboard 设计 token 是否按预期覆盖 Element Plus 默认值。
 - Playwright 另覆盖：认证页品牌与表单状态、窄屏布局、未登录访问受保护路由的重定向与登录后回跳、按错误码揭示 TOTP 字段、凭据被拒时的错误提示、租户列表渲染、套餐加载失败与重试、用户列表与创建/编辑/角色/停用交互、active-only 租户创建选项、角色列表与权限分组分配，以及无权限（本地缺权限与后端 `403` 两种来源）渲染无权限页且留在当前页面。
 - 真机链路（真实后端）由 `E2E_REAL_BACKEND=1` 门控，见「本地真机联调」；默认不跑也不需要在 CI 上跑。
 - `bun run check` 是本地质量门禁；CI 把它拆成 `Quality & Tests`（node 22/24 矩阵）、`API Contract`、`Build` 三个并行 job，E2E 单列，最后由聚合检查 `CI Gate` 收口。
