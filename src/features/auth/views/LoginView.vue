@@ -122,7 +122,10 @@ async function handleError(error: unknown): Promise<void> {
 </script>
 
 <template>
-  <AuthLayout panel-title="欢迎回来" panel-description="登录你的 Jimu Hub 账号，继续进入工作空间。">
+  <AuthLayout
+    panel-title="欢迎回来"
+    panel-description="使用管理员分配的账号登录，按角色进入工作区。"
+  >
     <div v-if="registrationSucceeded || errorMessage" class="auth-alert-stack">
       <el-alert
         v-if="registrationSucceeded"

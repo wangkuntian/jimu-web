@@ -10,3 +10,4 @@ bun.lock
 contracts/jimu.swagger.yaml
 contracts/jimu.openapi.yaml
 src/shared/api/generated.ts
+src/styles/design-system/

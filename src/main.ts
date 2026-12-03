@@ -1,5 +1,8 @@
-// Element Plus 样式必须先于本项目 token 引入，main.css 依赖这一顺序覆盖其变量。
+// Element Plus 样式必须先于设计令牌与映射引入，后两者依赖这一顺序覆盖 `--el-*`。
 import 'element-plus/dist/index.css'
+import './styles/design-system/tokens.css'
+import './styles/design-system/fonts/fonts.css'
+import './styles/design-system/element-plus.css'
 import './styles/main.css'
 
 import { createApp } from 'vue'

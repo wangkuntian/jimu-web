@@ -39,10 +39,12 @@
 
 ## 设计系统
 
-- 视觉取值的规范本体是 [DESIGN.md](DESIGN.md)（Carbon 来源）；色板、字号、间距和圆角以它为准，不在别处另行定义。
-- 组件样式只用 `src/styles/main.css` 的 `--jp-*` 语义 token 和 Element Plus 的 `--el-*` 变量，不写裸色值和裸字号。
-- `--el-*` 覆盖集中在 `src/styles/main.css`，依赖 `src/main.ts` 中 Element Plus 样式先于本项目引入；不要调整那两行的顺序，否则覆盖会静默失效。
-- 改动 `--jp-color-accent` 时必须按 Element Plus 的 `mix` 规则同步重算 light-3/5/7/8/9 与 dark-2，否则 hover、disabled 和浅底状态会留在旧主色。
+- 视觉体系是 `jimu-design` 库的 `jimu-dashboard`（库内 `library/jimu-dashboard`）；本项目的规范本体是 [DESIGN.md](DESIGN.md)，其中写明落地方式与与库的差异。
+- 取值唯一来源是 `src/styles/design-system/tokens.css`（`setup` 生成的只读副本）；Element Plus 映射在 `src/styles/design-system/element-plus.css`。项目全局样式只加在 `src/styles/main.css`。
+- 只用 `--ds-*` 语义 token 与 `--el-*` 变量取值，不写裸色值和裸字号。不手改 `tokens.css`、`fonts/`；`element-plus.css` 只允许按头部注释裁掉示例组件段。
+- 引入顺序固定在 `src/main.ts`：Element Plus → 令牌 → 字体 → 映射 → `main.css`；顺序变了覆盖会静默失效。
+- 改 `--ds-accent` 时，必须按 `element-plus.css` 头部的 `mix` 规则同步重算 light-3/5/7/8/9 与 dark-2，否则 hover、disabled 和浅底状态会留在旧主色。要改体系本身，回 `jimu-design` 库提案，不在这里直接改副本。
+- 改完界面跑 `node ../jimu-design/dist/bin/jimu-ds.js audit src`，0 个问题才算没有跑偏。
 - UI/UX 规则查询用 `ui-ux-pro-max` 技能，且只允许定向检索：`python3 "$HOME/.agents/skills/ui-ux-pro-max/scripts/search.py" "<keyword>" --domain ux`（或用 `--stack vue`、`--domain chart`）。
 - 禁止使用该技能的 `--design-system`：它输出的是营销首页结构和与本项目冲突的配色、字体，会直接覆盖上述规范。该技能为全局安装，`uipro update` 会覆盖其调用路径修补，更新后需重新修补。
 

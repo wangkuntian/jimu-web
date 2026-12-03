@@ -13,7 +13,9 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('renders registration in the shared auth shell with Carbon field states', async ({ page }) => {
+test('renders registration in the shared auth shell with jimu-dashboard field states', async ({
+  page,
+}) => {
   await page.goto('/register')
 
   await expect(page.locator('.auth-shell')).toBeVisible()
@@ -28,12 +30,12 @@ test('renders registration in the shared auth shell with Carbon field states', a
   const username = page.getByLabel('用户名')
   const usernameShell = page.locator('.auth-form .el-input__wrapper').first()
 
-  await expect(usernameShell).toHaveCSS('box-shadow', 'rgb(224, 224, 224) 0px 0px 0px 1px inset')
+  await expect(usernameShell).toHaveCSS('box-shadow', 'rgb(221, 226, 232) 0px 0px 0px 1px inset')
 
   await username.focus()
 
-  await expect(usernameShell).toHaveCSS('box-shadow', 'rgb(15, 98, 254) 0px 0px 0px 1px inset')
-  await expect(usernameShell).toHaveCSS('outline', 'rgb(15, 98, 254) solid 2px')
+  await expect(usernameShell).toHaveCSS('box-shadow', 'rgb(31, 90, 160) 0px 0px 0px 1px inset')
+  await expect(usernameShell).toHaveCSS('outline', 'rgb(31, 90, 160) solid 2px')
 })
 
 test('stacks registration without horizontal overflow on a narrow viewport', async ({ page }) => {
