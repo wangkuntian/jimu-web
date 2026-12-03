@@ -193,7 +193,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AuthLayout panel-title="创建账号" panel-description="填写信息以创建你的 Jimu Hub 账号。">
+  <AuthLayout panel-title="创建账号" panel-description="填写账号信息，注册后返回登录页。">
     <div v-if="errorMessage || validationSummary" class="auth-alert-stack">
       <div
         v-if="validationSummary"
@@ -337,36 +337,36 @@ onMounted(() => {
 
 <style scoped>
 .validation-summary:focus {
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 
 .request-id {
   margin: 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .register-closed {
   padding: 20px;
   margin-top: 24px;
-  background: var(--jp-color-app-bg);
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .register-closed-title {
   margin: 0;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-medium);
   line-height: 1.5;
 }
 
 .register-closed-description {
   margin: 8px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
@@ -384,7 +384,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   margin-top: 20px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 </style>

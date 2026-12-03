@@ -2,7 +2,7 @@ import { mount, DOMWrapper } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import ElementPlus from 'element-plus'
-import { ElMessageBox } from 'element-plus'
+import { ElMessageBox, ElTable } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -119,19 +119,11 @@ const tenantUserAdminIdentity: Identity = {
 
 function emitPaginationPage(wrapper: ReturnType<typeof mountView>, page: number): void {
   const pagination = wrapper.findComponent('[data-test="users-pagination"]') as VueWrapper
-  pagination.vm.$emit('update:current-page', page)
-  pagination.vm.$emit('current-change', page)
+  pagination.vm.$emit('update:page', page)
 }
 
 async function clickRowAction(wrapper: ReturnType<typeof mountView>, label: string): Promise<void> {
-  const direct = wrapper
-    .findAll('.management-row-actions button')
-    .find((button) => button.text() === label)
-  if (direct) {
-    await direct.trigger('click')
-    return
-  }
-  await wrapper.get('.management-row-actions button[aria-haspopup="menu"]').trigger('click')
+  await wrapper.get('.row-action-menu__trigger').trigger('click')
   const item = await vi.waitFor(() => {
     const node = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
       (element) => element.textContent?.trim() === label,
@@ -208,8 +200,8 @@ describe('UsersView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="users-table"]').exists()).toBe(true))
-    const actions = wrapper.get('.management-row-actions')
-    expect(actions.findAll('button')).toHaveLength(2)
+    const actions = wrapper.get('.row-action-menu')
+    expect(actions.findAll('button')).toHaveLength(1)
     const more = actions.get('button[aria-haspopup="menu"]')
     expect(more.attributes('aria-label')).toContain('更多操作')
     await more.trigger('click')
@@ -246,14 +238,16 @@ describe('UsersView', () => {
     listUsersMock.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 })
     const wrapper = mountView()
 
-    await vi.waitFor(() => expect(wrapper.find('[data-test="users-empty"]').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('[data-test="users-table"]').exists()).toBe(true))
+    expect(wrapper.text()).toContain('没有找到符合条件的用户')
     expect(wrapper.find('[data-test="user-create"]').exists()).toBe(true)
 
     saveIdentity(viewerIdentity)
     const viewerWrapper = mountView()
     await vi.waitFor(() =>
-      expect(viewerWrapper.find('[data-test="users-empty"]').exists()).toBe(true),
+      expect(viewerWrapper.find('[data-test="users-table"]').exists()).toBe(true),
     )
+    expect(viewerWrapper.text()).toContain('没有找到符合条件的用户')
     expect(viewerWrapper.find('[data-test="user-create"]').exists()).toBe(false)
   })
 
@@ -270,9 +264,8 @@ describe('UsersView', () => {
     tenantSelect.vm.$emit('update:modelValue', tenant.id)
     tenantSelect.vm.$emit('change', tenant.id)
 
-    const statusSelect = wrapper.findComponent('[data-test="user-status-filter"]') as VueWrapper
-    statusSelect.vm.$emit('update:modelValue', 0)
-    statusSelect.vm.$emit('change', 0)
+    const statusFilter = wrapper.findComponent('[data-test="user-status-filter"]') as VueWrapper
+    statusFilter.vm.$emit('update:modelValue', 0)
 
     await vi.waitFor(() =>
       expect(listUsersMock.mock.lastCall?.[0]).toMatchObject({
@@ -283,16 +276,33 @@ describe('UsersView', () => {
     )
   })
 
+  it('sorts by a table column in both directions', async () => {
+    saveIdentity(fullAdminIdentity)
+    listUsersMock.mockResolvedValue({ items: [user], total: 41, page: 1, pageSize: 20 })
+    const wrapper = mountView()
+
+    await vi.waitFor(() => expect(wrapper.find('[data-test="users-table"]').exists()).toBe(true))
+    const table = wrapper.findComponent(ElTable)
+    table.vm.$emit('sort-change', { prop: 'username', order: 'ascending' })
+    await vi.waitFor(() =>
+      expect(listUsersMock.mock.lastCall?.[0]).toMatchObject({ sort: 'username', order: 'asc' }),
+    )
+
+    wrapper
+      .findComponent(ElTable)
+      .vm.$emit('sort-change', { prop: 'username', order: 'descending' })
+    await vi.waitFor(() =>
+      expect(listUsersMock.mock.lastCall?.[0]).toMatchObject({ sort: 'username', order: 'desc' }),
+    )
+  })
+
   it('hides row actions without their own granular permissions', async () => {
     saveIdentity(viewerIdentity)
     listUsersMock.mockResolvedValue({ items: [user], total: 1, page: 1, pageSize: 20 })
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="users-table"]').exists()).toBe(true))
-    const labels = wrapper.findAll('button').map((button) => button.text())
-    expect(labels).not.toContain('编辑')
-    expect(labels).not.toContain('角色')
-    expect(labels).not.toContain('停用')
+    expect(wrapper.find('.row-action-menu').exists()).toBe(false)
   })
 
   it('clamps to the last valid page when the requested page comes back empty', async () => {
@@ -452,10 +462,7 @@ describe('UsersView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="users-table"]').exists()).toBe(true))
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === '编辑')
-      ?.trigger('click')
+    await clickRowAction(wrapper, '编辑')
     await wrapper.find('input[data-test="user-edit-email"]').setValue('new@example.com')
     await wrapper.find('input[data-test="user-edit-phone"]').setValue('13900000000')
 

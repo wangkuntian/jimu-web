@@ -1,7 +1,7 @@
 import { mount, DOMWrapper } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import ElementPlus, { ElMessageBox } from 'element-plus'
+import ElementPlus, { ElMessageBox, ElTable } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -112,21 +112,13 @@ function buttonByText(wrapper: ReturnType<typeof mountView>, text: string) {
 /** 真实点击时 el-pagination 先发 update:current-page（v-model 写入），再发 current-change。 */
 function emitPaginationPage(wrapper: ReturnType<typeof mountView>, page: number): void {
   const pagination = wrapper.findComponent('[data-test="tenants-pagination"]') as VueWrapper
-  pagination.vm.$emit('update:current-page', page)
-  pagination.vm.$emit('current-change', page)
+  pagination.vm.$emit('update:page', page)
 }
 
 const mountedWrappers: Array<{ unmount: () => void }> = []
 
 async function clickRowAction(wrapper: ReturnType<typeof mountView>, label: string): Promise<void> {
-  const direct = wrapper
-    .findAll('.management-row-actions button')
-    .find((button) => button.text() === label)
-  if (direct) {
-    await direct.trigger('click')
-    return
-  }
-  await wrapper.get('.management-row-actions button[aria-haspopup="menu"]').trigger('click')
+  await wrapper.get('.row-action-menu__trigger').trigger('click')
   const item = await vi.waitFor(() => {
     const node = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
       (element) => element.textContent?.trim() === label,
@@ -175,8 +167,8 @@ describe('TenantsView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
-    const actions = wrapper.get('.management-row-actions')
-    expect(actions.findAll('button')).toHaveLength(2)
+    const actions = wrapper.get('.row-action-menu')
+    expect(actions.findAll('button')).toHaveLength(1)
     const more = actions.get('button[aria-haspopup="menu"]')
     expect(more.attributes('aria-label')).toContain('更多操作')
     await more.trigger('click')
@@ -209,7 +201,8 @@ describe('TenantsView', () => {
     listTenantsMock.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 })
     const wrapper = mountView()
 
-    await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-empty"]').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
+    expect(wrapper.text()).toContain('还没有租户')
     expect(wrapper.find('[data-test="tenant-create"]').exists()).toBe(true)
   })
 
@@ -219,7 +212,8 @@ describe('TenantsView', () => {
     listTenantsMock.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 })
     const wrapper = mountView()
 
-    await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-empty"]').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
+    expect(wrapper.text()).toContain('还没有租户')
     expect(wrapper.find('[data-test="tenant-create"]').exists()).toBe(false)
   })
 
@@ -378,6 +372,23 @@ describe('TenantsView', () => {
     })
   })
 
+  it('sorts by a table column in both directions', async () => {
+    saveIdentity(rowAdminIdentity)
+    listTenantsMock.mockResolvedValue({ items: [tenant], total: 41, page: 1, pageSize: 20 })
+    const wrapper = mountView()
+
+    await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
+    wrapper.findComponent(ElTable).vm.$emit('sort-change', { prop: 'code', order: 'ascending' })
+    await vi.waitFor(() =>
+      expect(listTenantsMock.mock.lastCall?.[0]).toMatchObject({ sort: 'code', order: 'asc' }),
+    )
+
+    wrapper.findComponent(ElTable).vm.$emit('sort-change', { prop: 'code', order: 'descending' })
+    await vi.waitFor(() =>
+      expect(listTenantsMock.mock.lastCall?.[0]).toMatchObject({ sort: 'code', order: 'desc' }),
+    )
+  })
+
   it('renders a retryable error state that keeps the request id', async () => {
     saveIdentity(adminIdentity)
     listTenantsMock.mockRejectedValue(new ApiError(ErrorCode.internal, '服务器内部错误', 'req-8'))
@@ -394,7 +405,7 @@ describe('TenantsView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
-    expect(wrapper.findAll('button').map((button) => button.text())).not.toContain('分配套餐')
+    expect(wrapper.find('.row-action-menu').exists()).toBe(false)
   })
 
   it('allows cancelling a plan from the PUT grant without listing plans', async () => {
@@ -430,9 +441,7 @@ describe('TenantsView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
-    const labels = wrapper.findAll('button').map((button) => button.text())
-    expect(labels).not.toContain('编辑')
-    expect(labels).not.toContain('删除')
+    expect(wrapper.find('.row-action-menu').exists()).toBe(false)
   })
 
   it('renders the edit and delete row actions with per-row PUT/DELETE permissions', async () => {
@@ -441,9 +450,7 @@ describe('TenantsView', () => {
     const wrapper = mountView()
 
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
-    const labels = wrapper.findAll('button').map((button) => button.text())
-    expect(labels).toContain('编辑')
-    await wrapper.get('.management-row-actions button[aria-haspopup="menu"]').trigger('click')
+    await wrapper.get('.row-action-menu__trigger').trigger('click')
     await vi.waitFor(() =>
       expect(document.querySelector('[role="menu"]')?.textContent).toContain('删除'),
     )
@@ -470,9 +477,8 @@ describe('TenantsView', () => {
     emitPaginationPage(wrapper, 2)
     await vi.waitFor(() => expect(listTenantsMock.mock.lastCall?.[0]).toMatchObject({ page: 2 }))
 
-    const statusSelect = wrapper.findComponent('[data-test="tenant-status"]') as VueWrapper
-    statusSelect.vm.$emit('update:modelValue', 0)
-    statusSelect.vm.$emit('change', 0)
+    const statusFilter = wrapper.findComponent('[data-test="tenant-status"]') as VueWrapper
+    statusFilter.vm.$emit('update:modelValue', 0)
 
     // 在 page 2 上换筛选条件必须回到第 1 页，否则会拿旧页码去查新结果集。
     await vi.waitFor(() =>
@@ -515,7 +521,7 @@ describe('TenantsView', () => {
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
     expect(wrapper.find('[data-test="tenants-imprecise-id"]').exists()).toBe(false)
 
-    await wrapper.get('.management-row-actions button[aria-haspopup="menu"]').trigger('click')
+    await wrapper.get('.row-action-menu__trigger').trigger('click')
     await vi.waitFor(() => expect(document.querySelector('[role="menuitem"]')).not.toBeNull())
     for (const label of ['编辑', '删除', '分配套餐']) {
       const button = buttonByText(wrapper, label)
@@ -532,7 +538,7 @@ describe('TenantsView', () => {
     await vi.waitFor(() => expect(wrapper.find('[data-test="tenants-table"]').exists()).toBe(true))
     expect(wrapper.find('[data-test="tenants-imprecise-id"]').exists()).toBe(false)
 
-    await wrapper.get('.management-row-actions button[aria-haspopup="menu"]').trigger('click')
+    await wrapper.get('.row-action-menu__trigger').trigger('click')
     await vi.waitFor(() => expect(document.querySelector('[role="menuitem"]')).not.toBeNull())
     for (const label of ['编辑', '删除', '分配套餐']) {
       const button = buttonByText(wrapper, label)

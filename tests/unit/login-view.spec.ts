@@ -66,9 +66,9 @@ describe('LoginView', () => {
   it('presents a structured access entry with the form as the primary landmark', () => {
     const wrapper = mountLogin()
 
-    expect(wrapper.find('header.auth-masthead').exists()).toBe(true)
-    expect(wrapper.find('main.auth-workspace').exists()).toBe(true)
-    expect(wrapper.find('section.auth-context').exists()).toBe(true)
+    expect(wrapper.find('main.auth-panel').exists()).toBe(true)
+    expect(wrapper.find('aside.auth-context').exists()).toBe(true)
+    expect(wrapper.find('main.auth-panel form').exists()).toBe(true)
     expect(wrapper.findAll('h1')).toHaveLength(1)
     expect(wrapper.find('h1').text()).toBe('欢迎回来')
     expect(wrapper.find('.brand-mark').exists()).toBe(true)
