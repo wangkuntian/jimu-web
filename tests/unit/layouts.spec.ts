@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
+import ElementPlus, { ElMenu } from 'element-plus'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -91,26 +91,35 @@ describe('layouts', () => {
     expect(wrapper.text()).toContain('租户管理')
     expect(wrapper.text()).toContain('账号安全')
     expect(wrapper.text()).toContain('admin')
-    expect(wrapper.text()).not.toContain('超级管理员')
-    expect(wrapper.text()).not.toContain('未分配角色')
+    expect(wrapper.text()).toContain('超级管理员')
     expect(wrapper.text()).toContain('内容')
-    expect(wrapper.find('.el-container').exists()).toBe(true)
+    expect(wrapper.find('.app-shell').exists()).toBe(true)
+    expect(wrapper.find('.el-container').exists()).toBe(false)
     expect(wrapper.find('.el-aside').exists()).toBe(true)
     expect(wrapper.find('.el-header').exists()).toBe(true)
     expect(wrapper.find('.el-main').exists()).toBe(true)
     expect(wrapper.find('.app-sidebar').exists()).toBe(true)
     expect(wrapper.find('.sidebar-menu').exists()).toBe(true)
-    expect(wrapper.find('.el-menu').exists()).toBe(true)
+    expect(wrapper.find('.sidebar-nav').exists()).toBe(true)
+    // 菜单折叠不做过渡：侧栏宽度是瞬时切换的，再让 el-menu 自己动画会出现文字被裁切的中间态。
+    expect(wrapper.findComponent(ElMenu).props('collapseTransition')).toBe(false)
+    expect(wrapper.findAll('.el-menu-item-group__title').map((node) => node.text())).toEqual([
+      '工作台',
+      '平台管理',
+      '账号',
+    ])
     expect(wrapper.find('.sidebar-toggle').exists()).toBe(true)
     expect(wrapper.find('.sidebar-toggle').attributes('aria-label')).toBe('收起导航')
-    expect(wrapper.find('.topbar-context').text()).toBe('工作概览')
+    expect(wrapper.find('.topbar-crumbs').exists()).toBe(true)
     expect(wrapper.find('.topbar-current').text()).toBe('工作概览')
-    expect(wrapper.find('.primary-nav').exists()).toBe(false)
-    expect(wrapper.find('.topbar-user').exists()).toBe(false)
-    expect(wrapper.find('.topbar-actions').exists()).toBe(false)
+    expect(wrapper.find('.crumb-group').text()).toBe('工作台')
+    expect(wrapper.find('.topbar-actions').exists()).toBe(true)
+    expect(wrapper.find('.workspace-switch').text()).toContain('管理控制台')
     expect(wrapper.find('.account-trigger').exists()).toBe(true)
+    expect(wrapper.find('.account-role').text()).toBe('超级管理员')
     expect(wrapper.find('.el-avatar').exists()).toBe(true)
     expect(wrapper.find('.sidebar-toggle').classes()).toContain('el-button')
+    expect(wrapper.find('.primary-nav').exists()).toBe(false)
     expect(wrapper.find('.sidebar-logout').exists()).toBe(false)
     expect(wrapper.find('.skip-link').attributes('href')).toBe('#main-content')
   })
@@ -145,8 +154,13 @@ describe('layouts', () => {
     expect(wrapper.text()).toContain('账号安全')
     expect(wrapper.text()).toContain('newcomer')
     expect(wrapper.text()).toContain('工作区内容')
+    expect(wrapper.findAll('.el-menu-item-group__title').map((node) => node.text())).toEqual([
+      '工作台',
+      '账号',
+    ])
     expect(wrapper.find('.account-trigger').exists()).toBe(true)
-    expect(wrapper.find('.topbar-user').exists()).toBe(false)
+    expect(wrapper.find('.workspace-static').text()).toContain('用户工作区')
+    expect(wrapper.find('.workspace-switch').exists()).toBe(false)
     expect(wrapper.find('.sidebar-logout').exists()).toBe(false)
   })
 })

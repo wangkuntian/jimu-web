@@ -128,7 +128,7 @@ async function retryIdentity(): Promise<void> {
   place-content: center;
   min-height: 100vh;
   padding: 48px 24px;
-  background: var(--jp-color-app-bg);
+  background: var(--ds-surface);
 }
 
 .hub-heading {
@@ -142,9 +142,9 @@ async function retryIdentity(): Promise<void> {
   align-items: center;
   gap: 8px;
   margin-bottom: 28px;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-strong);
 }
 
 .hub-mark {
@@ -153,15 +153,15 @@ async function retryIdentity(): Promise<void> {
 }
 
 .hub-heading h1 {
-  font-size: var(--jp-font-size-display);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h2);
+  font-weight: var(--ds-w-medium);
   line-height: 1.33;
 }
 
 .hub-heading p {
   margin: 8px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
@@ -183,8 +183,8 @@ async function retryIdentity(): Promise<void> {
 }
 
 .hub-card {
-  border-color: var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  border-color: var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .hub-card :deep(.el-card__body) {
@@ -195,7 +195,7 @@ async function retryIdentity(): Promise<void> {
 }
 
 .hub-card-admin {
-  border-top: 3px solid var(--jp-color-accent);
+  border-top: 3px solid var(--ds-accent);
 }
 
 .hub-card-heading {
@@ -210,30 +210,30 @@ async function retryIdentity(): Promise<void> {
   place-items: center;
   width: 40px;
   height: 40px;
-  color: var(--jp-color-accent);
-  background: var(--jp-color-accent-subtle);
-  border: 1px solid var(--jp-color-accent-border);
-  border-radius: var(--jp-radius-control);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  border: 1px solid var(--ds-accent-soft-2);
+  border-radius: var(--ds-radius);
 }
 
 .hub-card-kicker {
   margin: 0 0 4px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   line-height: 1.33;
 }
 
 .hub-card h2 {
   margin: 0;
-  font-size: var(--jp-font-size-title);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h3);
+  font-weight: var(--ds-w-medium);
   line-height: 1.4;
 }
 
 .hub-card-description {
   margin: 20px 0 24px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.6;
 }
 

@@ -2,7 +2,9 @@
 
 ## 状态
 
-已确认（2026-10-10）。本文承接 [Jimu Portal 前端设计](./2026-09-20-jimu-portal-design.md)，只决定「视觉 token 从哪来」和「UI 质量规则如何引入」，不改变既有的路由、权限、会话和契约结论。
+**已被取代（2026-12-03）。** 视觉体系已切换为 jimu-design 库的 `jimu-dashboard`，取值以 [`DESIGN.md`](../../DESIGN.md) 与 `src/styles/design-system/tokens.css` 为准。本文保留 Carbon 时期的选型理由与被否决的候选，作为历史决策记录；文中 token 与落地状态不再适用于当前代码。
+
+原状态：已确认（2026-10-10）。本文承接 [Jimu Portal 前端设计](./2026-09-20-jimu-portal-design.md)，只决定「视觉 token 从哪来」和「UI 质量规则如何引入」，不改变既有的路由、权限、会话和契约结论。
 
 视觉取值的规范本体是 [`DESIGN.md`](../../DESIGN.md)；本文记录选型理由、被否决的候选、映射依据与落地状态。
 

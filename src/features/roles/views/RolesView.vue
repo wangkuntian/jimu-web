@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Search } from '@lucide/vue'
+import { Plus, Search } from '@lucide/vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import {
@@ -15,14 +15,17 @@ import {
   updateRole,
 } from '../api'
 import { buildRoleListQuery } from '../params'
-import type { RoleFilters } from '../params'
+import type { RoleFilters, RoleSort, RoleStatusFilter } from '../params'
 import { apiResource } from '../../../shared/api/config'
 import { ApiError, ErrorCode } from '../../../shared/api/unwrap'
 import type { Permission, Role, Tenant } from '../../../shared/api/types'
 import { ensureIdentity, getIdentityStatus } from '../../../shared/auth/identity'
 import { hasPermission } from '../../../shared/auth/permission'
+import FilterSegments from '../../../shared/components/FilterSegments.vue'
 import ManagementPage from '../../../shared/components/ManagementPage.vue'
-import ManagementRowActions from '../../../shared/components/ManagementRowActions.vue'
+import RowActionMenu from '../../../shared/components/RowActionMenu.vue'
+import StatusTag from '../../../shared/components/StatusTag.vue'
+import TableEmpty from '../../../shared/components/TableEmpty.vue'
 import { clampPage } from '../../tenants/params'
 
 interface PermissionGroup {
@@ -150,6 +153,32 @@ function canSavePermissions(row: Role): boolean {
     canViewPermissions(row) &&
     hasPermission(apiResource(`/roles/${row.id}/permissions`), 'POST')
   )
+}
+
+function hasRowActions(row: Role): boolean {
+  return canViewPermissions(row) || canUpdate(row) || canDelete(row)
+}
+
+function onStatusChange(value: string | number): void {
+  filters.status = value as RoleStatusFilter
+  resetPage()
+}
+
+function onSortChange({
+  prop,
+  order,
+}: {
+  prop: string
+  order: 'ascending' | 'descending' | null
+}): void {
+  if (order === null) {
+    filters.sort = 'id'
+    filters.order = 'desc'
+  } else {
+    filters.sort = prop as RoleSort
+    filters.order = order === 'ascending' ? 'asc' : 'desc'
+  }
+  resetPage()
 }
 
 function describeError(error: unknown): { message: string; requestId: string } {
@@ -520,7 +549,6 @@ async function submitPermissions(): Promise<void> {
     forbidden-description="请让平台管理员为你的账号分配 /api/v1/roles 的 GET 权限。"
     :error-message="listErrorMessage"
     :error-request-id="listErrorRequestId"
-    empty-description="没有找到符合条件的角色"
     :total="total"
     :page-size="filters.pageSize"
     @retry-identity="retryIdentity"
@@ -530,12 +558,14 @@ async function submitPermissions(): Promise<void> {
     <template #actions>
       <el-button
         v-if="canCreateRole && viewState === 'table'"
+        class="page-action"
         type="primary"
+        :icon="Plus"
+        aria-label="新建角色"
+        title="新建角色"
         data-test="role-create"
         @click="openCreate"
-      >
-        新建角色
-      </el-button>
+      />
     </template>
 
     <template #filters>
@@ -546,7 +576,7 @@ async function submitPermissions(): Promise<void> {
           clearable
           placeholder="搜索角色名称"
           data-test="role-keyword-filter"
-          @keyup.enter="applyKeyword"
+          @keydown.enter.prevent="applyKeyword"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
@@ -575,17 +605,17 @@ async function submitPermissions(): Promise<void> {
       </el-form-item>
 
       <el-form-item label="状态">
-        <el-select
-          v-model="filters.status"
-          class="management-filter-select management-filter-select--narrow"
-          placeholder="全部状态"
+        <FilterSegments
           data-test="role-status-filter"
-          @change="resetPage"
-        >
-          <el-option label="全部状态" value="" />
-          <el-option label="启用" :value="1" />
-          <el-option label="停用" :value="0" />
-        </el-select>
+          :model-value="filters.status"
+          :options="[
+            { label: '全部', value: '' },
+            { label: '启用', value: 1 },
+            { label: '停用', value: 0 },
+          ]"
+          ariaLabel="角色状态筛选"
+          @update:model-value="onStatusChange"
+        />
       </el-form-item>
 
       <el-form-item v-if="tenantOptionsError" class="management-filter-error">
@@ -597,23 +627,18 @@ async function submitPermissions(): Promise<void> {
           <el-button text type="primary" @click="tenantOptionsQuery.refetch()">重试</el-button>
         </div>
       </el-form-item>
-
-      <el-form-item class="management-filter-actions">
-        <el-button data-test="role-search" @click="applyKeyword">搜索</el-button>
-      </el-form-item>
     </template>
 
     <template #table>
-      <el-table class="roles-table" :data="items" row-key="id">
-        <el-table-column label="角色" min-width="260">
+      <el-table class="roles-table" :data="items" row-key="id" @sort-change="onSortChange">
+        <el-table-column prop="name" label="角色" min-width="260" sortable="custom">
           <template #default="scope">
-            <div class="role-identity">
+            <div class="role-identity" :title="scope.row.description || undefined">
               <div class="role-identity-title">
                 <strong>{{ scope.row.name }}</strong>
                 <el-tag v-if="scope.row.is_system" size="small" effect="plain">系统</el-tag>
                 <code v-if="scope.row.code" class="role-code">{{ scope.row.code }}</code>
               </div>
-              <span>{{ scope.row.description || '未填写说明' }}</span>
             </div>
           </template>
         </el-table-column>
@@ -632,68 +657,58 @@ async function submitPermissions(): Promise<void> {
 
         <el-table-column label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
-              {{ scope.row.status === 1 ? '启用' : '停用' }}
-            </el-tag>
+            <StatusTag
+              :tone="scope.row.status === 1 ? 'ok' : 'dim'"
+              :label="scope.row.status === 1 ? '启用' : '停用'"
+            />
           </template>
         </el-table-column>
 
-        <el-table-column prop="created_at" label="创建时间" min-width="190" />
+        <el-table-column prop="created_at" label="创建时间" min-width="190" sortable="custom" />
 
-        <el-table-column label="操作" width="160" fixed="right">
-          <template #default="scope">
-            <ManagementRowActions
-              v-if="canViewPermissions(scope.row) || canUpdate(scope.row) || canDelete(scope.row)"
-              :label="scope.row.name"
-              :has-more="
-                (canViewPermissions(scope.row) && canUpdate(scope.row)) ||
-                (canUpdate(scope.row) && scope.row.status === 1) ||
-                canDelete(scope.row)
-              "
+        <template #empty>
+          <TableEmpty label="没有找到符合条件的角色">
+            <el-button
+              v-if="canCreateRole"
+              type="primary"
+              data-test="role-create"
+              @click="openCreate"
             >
-              <el-button
+              新建角色
+            </el-button>
+          </TableEmpty>
+        </template>
+
+        <el-table-column label="操作" width="88" fixed="right">
+          <template #default="scope">
+            <RowActionMenu v-if="hasRowActions(scope.row)" :label="scope.row.name">
+              <el-dropdown-item
                 v-if="canViewPermissions(scope.row)"
-                text
-                type="primary"
                 @click="openPermissions(scope.row)"
-                >{{ canSavePermissions(scope.row) ? '权限' : '查看权限' }}</el-button
               >
-              <el-button
-                v-else-if="canUpdate(scope.row)"
-                text
-                type="primary"
-                @click="openEdit(scope.row)"
-                >编辑</el-button
+                {{ canSavePermissions(scope.row) ? '权限' : '查看权限' }}
+              </el-dropdown-item>
+              <el-dropdown-item v-if="canUpdate(scope.row)" @click="openEdit(scope.row)">
+                编辑
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canUpdate(scope.row) && scope.row.status === 1"
+                @click="onStop(scope.row)"
               >
-              <template #more>
-                <el-dropdown-item
-                  v-if="canViewPermissions(scope.row) && canUpdate(scope.row)"
-                  @click="openEdit(scope.row)"
-                  >编辑</el-dropdown-item
-                >
-                <el-dropdown-item
-                  v-if="canUpdate(scope.row) && scope.row.status === 1"
-                  @click="onStop(scope.row)"
-                  >停用</el-dropdown-item
-                >
-                <el-dropdown-item
-                  v-if="canDelete(scope.row)"
-                  divided
-                  class="management-action-danger"
-                  @click="onDelete(scope.row)"
-                  >删除</el-dropdown-item
-                >
-              </template>
-            </ManagementRowActions>
+                停用
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canDelete(scope.row)"
+                divided
+                class="management-action-danger"
+                @click="onDelete(scope.row)"
+              >
+                删除
+              </el-dropdown-item>
+            </RowActionMenu>
           </template>
         </el-table-column>
       </el-table>
-    </template>
-
-    <template #empty-action>
-      <el-button v-if="canCreateRole" type="primary" data-test="role-create" @click="openCreate">
-        新建角色
-      </el-button>
     </template>
 
     <template #dialogs>
@@ -921,7 +936,7 @@ async function submitPermissions(): Promise<void> {
 }
 
 .role-identity strong {
-  font-weight: var(--jp-font-weight-emphasis);
+  font-weight: var(--ds-w-medium);
 }
 
 .role-identity-title {
@@ -932,17 +947,9 @@ async function submitPermissions(): Promise<void> {
 }
 
 .role-code {
-  color: var(--jp-color-text-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--jp-font-size-caption);
-}
-
-.role-identity span {
-  overflow: hidden;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--ds-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
 }
 
 .role-form {
@@ -985,22 +992,22 @@ async function submitPermissions(): Promise<void> {
 
 .permission-role-name {
   margin: 0;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-medium);
 }
 
 .permission-copy {
   margin: 4px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
 .permission-count {
   flex: none;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .permission-search {
@@ -1015,14 +1022,14 @@ async function submitPermissions(): Promise<void> {
   display: grid;
   gap: 12px;
   margin-top: 16px;
-  font-size: var(--jp-font-size-body);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
 .permission-group {
   overflow: hidden;
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .permission-group-header {
@@ -1031,8 +1038,8 @@ async function submitPermissions(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  background: var(--jp-color-app-bg);
-  border-bottom: 1px solid var(--jp-color-hairline);
+  background: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .permission-group-header > div {
@@ -1041,15 +1048,15 @@ async function submitPermissions(): Promise<void> {
 }
 
 .permission-group-header strong {
-  color: var(--jp-color-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--jp-font-size-caption);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-w-medium);
 }
 
 .permission-group-header span {
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .permission-options {
@@ -1073,8 +1080,8 @@ async function submitPermissions(): Promise<void> {
 
 .request-id {
   margin: 12px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 @media (max-width: 640px) {

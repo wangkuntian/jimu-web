@@ -1,0 +1,211 @@
+/* ============================================================================
+   Jimu Dashboard — canonical token layer (v3.1)
+
+   Single source of truth for colour, typography, spacing, radius and motion.
+   Values match `DESIGN.md`; the dark control-room mapping is the same
+   structure with different values. Everything else in the package
+   (`examples/shared/ds.css`, `examples/*`, `components/element-plus/*`) aliases these tokens.
+
+   Type: Latin IBM Plex Sans, CJK IBM Plex Sans SC, numerals Plex tabular,
+   identifiers IBM Plex Mono. Chinese is one weight lighter than Latin.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- brand roles · white primary ---------------------------------- */
+  --ds-bg: #ffffff;             /* background · 纸白画布 */
+  --ds-surface: #f6f7f9;        /* surface · 浅灰表面 */
+  --ds-surface-2: #eef1f4;      /* 第三层 */
+  --ds-fg: #0b0d10;             /* foreground · 墨黑正文 */
+  --ds-muted: #5f6b7a;          /* muted · 石墨次要 */
+  --ds-line: #dde2e8;           /* border · 冷灰细线 */
+  --ds-line-soft: #e8ebef;
+  --ds-accent: #1f5aa0;         /* accent · 企业蓝 */
+  --ds-accent-hover: #184a86;
+  --ds-accent-ink: #1f5aa0;
+  --ds-accent-contrast: #ffffff;
+  --ds-accent-soft: #eaf1f9;
+  --ds-accent-soft-2: #dbe8f6;
+  --ds-ok: #12a06a;             /* success · 在线绿 */
+  --ds-ok-ink: #0d7a51;
+  --ds-ok-soft: #e6f7ef;
+  --ds-warn: #b27308;
+  --ds-warn-soft: #fdf4e3;
+  --ds-warn-ink: #8a5a06;
+  --ds-danger: #b42318;
+  --ds-danger-soft: #fdeceb;
+
+  /* ---- charts · fixed categorical order ----------------------------- */
+  --ds-chart-1: #1f5aa0;         /* 蓝 · 默认系列 */
+  --ds-chart-2: #0f8a72;         /* 青绿 */
+  --ds-chart-3: #b27308;         /* 琥珀 */
+  --ds-chart-4: #6b4fa0;         /* 紫 */
+  --ds-chart-5: #a33a5b;         /* 玫瑰 */
+  --ds-chart-6: #4f6b7a;         /* 石墨 */
+  --ds-chart-grid: #e8ebef;
+  --ds-chart-axis: #5f6b7a;
+  --ds-row-hover: color-mix(in srgb, var(--ds-accent) 4%, transparent);
+  --ds-row-selected: color-mix(in srgb, var(--ds-accent) 7%, transparent);
+
+  /* ---- type --------------------------------------------------------- */
+  --ds-font-latin: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --ds-font-cjk: 'IBM Plex Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+  --ds-font-sans: 'IBM Plex Sans', 'IBM Plex Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --ds-font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --ds-font-serif: var(--ds-font-sans);   /* 展示面同族，靠字重与字号分层 */
+  --ds-font-maple: var(--ds-font-sans);   /* 兼容旧引用 */
+
+  --ds-w-regular: 400;
+  --ds-w-medium: 500;
+  --ds-w-strong: 600;           /* 拉丁标题与强调 */
+
+  --ds-lh-title: 1.35;          /* 中文标题 */
+  --ds-lh-body: 1.75;           /* 中文正文 */
+  --ds-lh-ui: 1.55;             /* 界面与表格 */
+  --ds-lh-latin-title: 1.2;
+
+  --ds-track-micro: 0.08em;     /* 拉丁大写微标签 */
+  --ds-track-latin: -0.01em;    /* 仅拉丁展示字；中文为 0 */
+
+  --ds-text-display: clamp(2.375rem, 4.8vw, 4rem);      /* 38 → 64 */
+  --ds-text-h1: clamp(1.875rem, 3.2vw, 2.625rem);       /* 30 → 42 */
+  --ds-text-h2: clamp(1.5rem, 2.4vw, 1.875rem);         /* 24 → 30 */
+  --ds-text-h3: 1.1875rem;                              /* 19 */
+  --ds-text-lead: 1.0625rem;                            /* 17 */
+  --ds-text-body: 0.9375rem;                            /* 15 */
+  --ds-text-ui: 0.875rem;                               /* 14 */
+  --ds-text-sm: 0.8125rem;                              /* 13 */
+  --ds-text-xs: 0.75rem;                                /* 12 */
+  --ds-text-micro: 0.6875rem;                           /* 11 */
+
+  /* ---- spacing · 8px baseline --------------------------------------- */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-space-8: 64px;
+  --ds-space-9: 96px;
+
+  /* ---- shape -------------------------------------------------------- */
+  --ds-border: 1px;
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 5px;
+  --ds-radius: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-pill: 999px;
+  --ds-shadow-overlay: 0 1px 2px rgba(11, 13, 16, 0.06);
+
+  /* ---- layout ------------------------------------------------------- */
+  --ds-side-w: 232px;
+  --ds-side-w-rail: 64px;
+  --ds-topbar-h: 56px;
+  --ds-content-max: 1120px;
+  --ds-control-h: 36px;
+  --ds-row-h: 44px;
+  --ds-table-head-h: 36px;
+  --ds-table-min: 720px;
+  --ds-action-col: 88px;
+  --ds-menu-w: 168px;
+  --ds-z-menu: 20;
+  --ds-z-sticky: 30;
+  --ds-z-toast: 50;
+
+  /* ---- motion ------------------------------------------------------- */
+  --ds-dur-fast: 120ms;
+  --ds-dur-base: 240ms;
+  --ds-dur-slow: 360ms;
+  --ds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* ---- legacy aliases (previews, UI kits, older scaffolds) ---------- */
+  --color-background: var(--ds-bg);
+  --color-background-soft: var(--ds-surface);
+  --color-surface: var(--ds-surface);
+  --color-surface-2: var(--ds-surface-2);
+  --color-text: var(--ds-fg);
+  --color-text-1: var(--ds-fg);
+  --color-text-secondary: var(--ds-muted);
+  --color-text-muted: var(--ds-muted);
+  --color-border: var(--ds-line);
+  --color-border-soft: var(--ds-line-soft);
+  --color-primary: var(--ds-accent);
+  --color-primary-hover: var(--ds-accent-hover);
+  --color-primary-soft: var(--ds-accent-soft);
+  --color-success: var(--ds-ok);
+  --color-warning: var(--ds-warn);
+  --color-danger: var(--ds-danger);
+  --font-family: var(--ds-font-sans);
+  --font-family-serif: var(--ds-font-serif);
+  --font-family-mono: var(--ds-font-mono);
+  --radius-xs: var(--ds-radius-xs);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius);
+  --radius-lg: var(--ds-radius-lg);
+}
+
+/* ---- dark control room · same structure, different values ----------- */
+:root[data-mode="dark"],
+.dark {
+  color-scheme: dark;
+
+  --ds-bg: #08090c;
+  --ds-surface: #0f1319;
+  --ds-surface-2: #141922;
+  --ds-fg: #f2f5f9;
+  --ds-muted: #8a96a8;
+  --ds-line: #212a36;
+  --ds-line-soft: #1a212b;
+  --ds-accent: #3f7fd1;
+  --ds-accent-hover: #4d8ddc;
+  --ds-accent-ink: #7db0ea;
+  --ds-accent-contrast: #08090c;
+  --ds-accent-soft: rgba(63, 127, 209, 0.14);
+  --ds-accent-soft-2: rgba(63, 127, 209, 0.24);
+  --ds-ok: #2fb381;
+  --ds-ok-ink: #4cc79a;
+  --ds-ok-soft: rgba(47, 179, 129, 0.14);
+  --ds-warn: #daa936;
+  --ds-warn-soft: rgba(218, 169, 54, 0.14);
+  --ds-warn-ink: #daa936;
+  --ds-danger: #da6765;
+  --ds-danger-soft: rgba(218, 103, 101, 0.14);
+  --ds-chart-1: #6aa6e8;
+  --ds-chart-2: #46c3a3;
+  --ds-chart-3: #e2b45c;
+  --ds-chart-4: #a98be0;
+  --ds-chart-5: #e08aa3;
+  --ds-chart-6: #93a8bd;
+  --ds-chart-grid: #212a36;
+  --ds-chart-axis: #8a96a8;
+  --ds-row-hover: color-mix(in srgb, var(--ds-accent) 4%, transparent);
+  --ds-row-selected: color-mix(in srgb, var(--ds-accent) 7%, transparent);
+  --ds-shadow-overlay: none;
+}
+
+/* ---- base ----------------------------------------------------------- */
+body {
+  background: var(--ds-bg);
+  color: var(--ds-fg);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-ui);
+  line-height: var(--ds-lh-ui);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Chinese/Latin mixed typesetting helpers */
+.ds-num { font-family: var(--ds-font-latin); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; white-space: nowrap; }
+.ds-mono { font-family: var(--ds-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-micro {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: var(--ds-track-micro);
+  text-transform: uppercase;
+  color: var(--ds-muted);
+}
+.ds-prose { font-size: var(--ds-text-body); line-height: var(--ds-lh-body); }

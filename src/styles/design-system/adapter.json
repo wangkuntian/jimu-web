@@ -1,0 +1,63 @@
+{
+  "id": "vue-element-plus",
+  "name": "Vue 3 + Element Plus",
+  "framework": "vue",
+  "packages": [
+    "element-plus"
+  ],
+  "design_systems": [
+    "jimu-dashboard"
+  ],
+  "requires": [
+    "tokens.css",
+    "fonts/fonts.css"
+  ],
+  "files": [
+    "element-plus.css",
+    "element-plus.dark.css"
+  ],
+  "token_map": [
+    {
+      "from": "--ds-accent",
+      "to": "--el-color-primary"
+    },
+    {
+      "from": "--ds-accent-hover",
+      "to": "--el-button-hover-bg-color"
+    },
+    {
+      "from": "--ds-bg",
+      "to": "--el-bg-color"
+    },
+    {
+      "from": "--ds-surface",
+      "to": "--el-bg-color-page"
+    },
+    {
+      "from": "--ds-fg",
+      "to": "--el-text-color-primary"
+    },
+    {
+      "from": "--ds-muted",
+      "to": "--el-text-color-secondary"
+    },
+    {
+      "from": "--ds-line",
+      "to": "--el-border-color"
+    },
+    {
+      "from": "--ds-control-h",
+      "to": "--el-component-size"
+    },
+    {
+      "from": "--ds-radius",
+      "to": "--el-border-radius-base"
+    }
+  ],
+  "setup": [
+    "import 'element-plus/dist/index.css'",
+    "import './design-system/element-plus.css'",
+    "import './design-system/element-plus.dark.css'"
+  ],
+  "verify": "jimu-ds audit src"
+}

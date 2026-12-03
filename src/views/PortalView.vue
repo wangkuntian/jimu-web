@@ -128,15 +128,15 @@ const canViewTenants = computed(() => hasPermission(apiResource('/tenants'), 'GE
 }
 
 h1 {
-  font-size: var(--jp-font-size-display);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h2);
+  font-weight: var(--ds-w-medium);
   line-height: 1.33;
 }
 
 .portal-lead {
   margin: 8px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
@@ -152,33 +152,32 @@ h1 {
   flex-direction: column;
   min-height: 420px;
   padding: 32px;
-  color: var(--jp-color-surface);
-  background: var(--jp-color-text);
-  border: 1px solid var(--jp-color-text);
-  border-top: 3px solid var(--jp-color-accent);
+  color: var(--ds-bg);
+  background: var(--ds-fg);
+  border: 1px solid var(--ds-fg);
+  border-top: 3px solid var(--ds-accent);
 }
 
 .feature-kicker {
   margin: 0;
-  color: var(--jp-color-app-bg);
-  font-size: var(--jp-font-size-caption);
-  font-weight: var(--jp-font-weight-emphasis);
-  letter-spacing: 0.08em;
+  color: var(--ds-surface);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-w-medium);
 }
 
 .feature-title {
   max-width: 12em;
   margin: 16px 0 0;
-  font-size: var(--jp-font-size-title);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h3);
+  font-weight: var(--ds-w-medium);
   line-height: 1.4;
 }
 
 .feature-description {
   max-width: 34em;
   margin: 12px 0 0;
-  color: var(--jp-color-app-bg);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-surface);
+  font-size: var(--ds-text-ui);
   line-height: 1.7;
 }
 
@@ -196,20 +195,20 @@ h1 {
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-medium);
   text-decoration: none;
-  border-radius: var(--jp-radius-control);
+  border-radius: var(--ds-radius);
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
+    background-color var(--ds-dur-fast) var(--ds-ease-out),
+    border-color var(--ds-dur-fast) var(--ds-ease-out),
+    color var(--ds-dur-fast) var(--ds-ease-out);
 }
 
 .primary-action {
-  color: var(--jp-color-surface);
-  background: var(--jp-color-accent);
-  border: 1px solid var(--jp-color-accent);
+  color: var(--ds-accent-contrast);
+  background: var(--ds-accent);
+  border: 1px solid var(--ds-accent);
 }
 
 .primary-action:hover {
@@ -218,13 +217,13 @@ h1 {
 }
 
 .secondary-action {
-  color: var(--jp-color-surface);
+  color: var(--ds-bg);
   background: transparent;
-  border: 1px solid var(--jp-color-text-muted);
+  border: 1px solid var(--ds-muted);
 }
 
 .secondary-action:hover {
-  background: var(--jp-color-text-muted);
+  background: var(--ds-muted);
 }
 
 .action-link:focus-visible {
@@ -238,7 +237,7 @@ h1 {
   gap: 24px;
   padding: 24px 0 0;
   margin: auto 0 0;
-  border-top: 1px solid var(--jp-color-text-muted);
+  border-top: 1px solid var(--ds-muted);
 }
 
 .feature-stats div {
@@ -246,17 +245,17 @@ h1 {
 }
 
 .feature-stats dt {
-  color: var(--jp-color-app-bg);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-surface);
+  font-size: var(--ds-text-xs);
   line-height: 1.4;
 }
 
 .feature-stats dd {
   overflow: hidden;
   margin: 8px 0 0;
-  color: var(--jp-color-surface);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-bg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-medium);
   line-height: 1.5;
 }
 
@@ -264,21 +263,21 @@ h1 {
   display: flex;
   flex-direction: column;
   padding: 24px;
-  background: var(--jp-color-surface);
-  border: 1px solid var(--jp-color-hairline);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-line);
 }
 
 .quick-heading h2 {
   margin: 0;
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-medium);
   line-height: 1.5;
 }
 
 .quick-heading p {
   margin: 4px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .quick-list {
@@ -294,7 +293,7 @@ h1 {
   padding: 16px 0;
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px solid var(--jp-color-hairline);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .quick-link:last-child {
@@ -306,10 +305,10 @@ h1 {
   place-items: center;
   width: 36px;
   height: 36px;
-  color: var(--jp-color-accent);
-  background: var(--jp-color-accent-subtle);
-  border: 1px solid var(--jp-color-accent-border);
-  border-radius: var(--jp-radius-control);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  border: 1px solid var(--ds-accent-soft-2);
+  border-radius: var(--ds-radius);
 }
 
 .quick-copy {
@@ -319,15 +318,15 @@ h1 {
 }
 
 .quick-copy strong {
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-medium);
   line-height: 1.5;
 }
 
 .quick-copy span {
   overflow: hidden;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -335,16 +334,16 @@ h1 {
 
 .quick-arrow {
   color: var(--el-text-color-secondary);
-  transition: color 160ms ease;
+  transition: color var(--ds-dur-fast) var(--ds-ease-out);
 }
 
 .quick-link:hover strong,
 .quick-link:hover .quick-arrow {
-  color: var(--jp-color-accent);
+  color: var(--ds-accent);
 }
 
 .quick-link:focus-visible {
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 
