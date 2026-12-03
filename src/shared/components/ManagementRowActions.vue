@@ -46,7 +46,7 @@ defineProps<{
   min-width: 128px;
   gap: 8px;
   padding: 8px 16px;
-  font-size: var(--jp-font-size-body);
+  font-size: var(--ds-text-ui);
 }
 
 :global(.management-action-menu .management-action-danger) {

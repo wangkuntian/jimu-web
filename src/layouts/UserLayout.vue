@@ -179,7 +179,7 @@ async function onAccountCommand(command: string): Promise<void> {
 <style scoped>
 .app-shell {
   min-height: 100vh;
-  background: var(--jp-color-app-bg);
+  background: var(--ds-surface);
 }
 
 .skip-link {
@@ -188,34 +188,34 @@ async function onAccountCommand(command: string): Promise<void> {
   left: 12px;
   z-index: 100;
   padding: 8px 12px;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-ui);
   text-decoration: none;
-  background: var(--jp-color-surface);
-  border: 1px solid var(--jp-color-accent);
-  border-radius: var(--jp-radius-control);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-accent);
+  border-radius: var(--ds-radius);
   transform: translateY(-200%);
 }
 
 .skip-link:focus {
   transform: translateY(0);
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 
 .app-sidebar {
-  --el-aside-width: 232px;
+  --el-aside-width: var(--ds-side-w);
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: var(--jp-color-surface);
-  border-right: 1px solid var(--jp-color-hairline);
+  background: var(--ds-bg);
+  border-right: 1px solid var(--ds-line);
 }
 
 .app-shell.is-sidebar-collapsed .app-sidebar {
-  --el-aside-width: 72px;
+  --el-aside-width: var(--ds-side-w-rail);
 }
 
 .brand {
@@ -224,15 +224,15 @@ async function onAccountCommand(command: string): Promise<void> {
   gap: 10px;
   min-height: 72px;
   padding: 0 20px;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-strong);
   text-decoration: none;
-  border-bottom: 1px solid var(--jp-color-hairline);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .brand:focus-visible {
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: -2px;
 }
 
@@ -253,17 +253,17 @@ async function onAccountCommand(command: string): Promise<void> {
 
 .sidebar-menu {
   --el-menu-bg-color: transparent;
-  --el-menu-text-color: var(--jp-color-text-muted);
-  --el-menu-hover-text-color: var(--jp-color-text);
-  --el-menu-hover-bg-color: var(--jp-color-app-bg);
-  --el-menu-active-color: var(--jp-color-accent);
+  --el-menu-text-color: var(--ds-muted);
+  --el-menu-hover-text-color: var(--ds-fg);
+  --el-menu-hover-bg-color: var(--ds-surface);
+  --el-menu-active-color: var(--ds-fg);
   --el-menu-item-height: 40px;
-  --el-menu-item-font-size: var(--jp-font-size-body);
+  --el-menu-item-font-size: var(--ds-text-ui);
   --el-menu-base-level-padding: 10px;
   --el-menu-level-padding: 10px;
   --el-menu-icon-width: 20px;
   --el-menu-border-color: transparent;
-  font-size: var(--jp-font-size-body);
+  font-size: var(--ds-text-ui);
   border-right: 0;
 }
 
@@ -274,18 +274,22 @@ async function onAccountCommand(command: string): Promise<void> {
 .sidebar-menu :deep(.el-menu-item) {
   min-height: 40px;
   margin-bottom: 4px;
-  border-radius: var(--jp-radius-control);
+  border-radius: var(--ds-radius);
 }
 
 .sidebar-menu :deep(.el-menu-item .el-icon) {
   margin-right: 10px;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .sidebar-menu :deep(.el-menu-item.is-active) {
   position: relative;
-  font-weight: var(--jp-font-weight-emphasis);
-  background: var(--jp-color-accent-subtle);
+  font-weight: var(--ds-w-medium);
+  background: var(--ds-accent-soft);
+}
+
+.sidebar-menu :deep(.el-menu-item.is-active .el-icon) {
+  color: var(--ds-accent);
 }
 
 .sidebar-menu :deep(.el-menu-item.is-active)::before {
@@ -295,7 +299,7 @@ async function onAccountCommand(command: string): Promise<void> {
   left: 0;
   width: 2px;
   content: '';
-  background: var(--jp-color-accent);
+  background: var(--ds-accent);
 }
 
 .app-shell.is-sidebar-collapsed .brand {
@@ -328,7 +332,7 @@ async function onAccountCommand(command: string): Promise<void> {
   gap: 10px;
   min-width: 0;
   padding: 16px 20px;
-  border-top: 1px solid var(--jp-color-hairline);
+  border-top: 1px solid var(--ds-line);
 }
 
 .app-shell.is-sidebar-collapsed .sidebar-account {
@@ -349,11 +353,11 @@ async function onAccountCommand(command: string): Promise<void> {
 }
 
 .account-avatar {
-  --el-avatar-bg-color: var(--jp-color-text);
-  --el-avatar-text-color: var(--jp-color-surface);
-  font-size: var(--jp-font-size-caption);
-  font-weight: var(--jp-font-weight-emphasis);
-  border-radius: var(--jp-radius-control);
+  --el-avatar-bg-color: var(--ds-fg);
+  --el-avatar-text-color: var(--ds-bg);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-w-medium);
+  border-radius: var(--ds-radius);
 }
 
 .account-copy {
@@ -363,9 +367,9 @@ async function onAccountCommand(command: string): Promise<void> {
 
 .account-copy strong {
   overflow: hidden;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -382,13 +386,13 @@ async function onAccountCommand(command: string): Promise<void> {
 }
 
 .app-topbar {
-  --el-header-height: 64px;
+  --el-header-height: var(--ds-topbar-h);
   display: flex;
   gap: 8px;
   align-items: center;
   padding: 0 32px;
-  background: var(--jp-color-surface);
-  border-bottom: 1px solid var(--jp-color-hairline);
+  background: var(--ds-bg);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .topbar-context {
@@ -396,26 +400,26 @@ async function onAccountCommand(command: string): Promise<void> {
   gap: 8px;
   align-items: center;
   margin: 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .topbar-brand {
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-strong);
 }
 
 .topbar-brand::after {
   margin: 0 8px;
-  color: var(--jp-color-text-muted);
+  color: var(--ds-muted);
   content: '/';
 }
 
 .topbar-current {
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-medium);
 }
 
 .sidebar-toggle {
@@ -426,13 +430,13 @@ async function onAccountCommand(command: string): Promise<void> {
 
 .app-main {
   flex: 1;
-  width: min(calc(100% - 64px), 1120px);
+  width: min(calc(100% - 64px), var(--ds-content-max));
   padding: 40px 0 48px;
   margin: 0 auto;
 }
 
 .app-main:focus-visible {
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: -2px;
 }
 
@@ -442,7 +446,7 @@ async function onAccountCommand(command: string): Promise<void> {
   }
 
   .app-main {
-    width: min(calc(100% - 48px), 1120px);
+    width: min(calc(100% - 48px), var(--ds-content-max));
     padding-top: 32px;
   }
 }
@@ -458,7 +462,7 @@ async function onAccountCommand(command: string): Promise<void> {
     position: relative;
     height: auto;
     border-right: 0;
-    border-bottom: 1px solid var(--jp-color-hairline);
+    border-bottom: 1px solid var(--ds-line);
   }
 
   .brand,
@@ -508,7 +512,7 @@ async function onAccountCommand(command: string): Promise<void> {
 
   .sidebar-menu.el-menu--horizontal :deep(.el-menu-item.is-active) {
     background: transparent;
-    border-bottom-color: var(--jp-color-accent);
+    border-bottom-color: var(--ds-accent);
   }
 
   .sidebar-menu.el-menu--horizontal :deep(.el-menu-item.is-active)::before {
@@ -538,7 +542,7 @@ async function onAccountCommand(command: string): Promise<void> {
   }
 
   .app-main {
-    width: min(calc(100% - 32px), 1120px);
+    width: min(calc(100% - 32px), var(--ds-content-max));
     padding: 24px 0 32px;
   }
 }

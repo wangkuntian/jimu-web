@@ -806,13 +806,13 @@ async function onDelete(row: User): Promise<void> {
 }
 
 .user-identity strong {
-  font-weight: var(--jp-font-weight-emphasis);
+  font-weight: var(--ds-w-medium);
 }
 
 .user-identity span {
   overflow: hidden;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -849,18 +849,18 @@ async function onDelete(row: User): Promise<void> {
 
 .role-dialog-description {
   margin: 20px 0 12px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
 }
 
 .role-dialog-description strong {
-  color: var(--jp-color-text);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-weight: var(--ds-w-medium);
 }
 
 .request-id {
   margin: 12px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 </style>

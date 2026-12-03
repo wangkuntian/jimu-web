@@ -41,8 +41,8 @@ defineProps<AuthLayoutProps>()
 <style scoped>
 .auth-shell {
   min-height: 100vh;
-  background: var(--jp-color-app-bg);
-  color: var(--jp-color-text);
+  background: var(--ds-surface);
+  color: var(--ds-fg);
 }
 
 .auth-masthead {
@@ -67,9 +67,9 @@ defineProps<AuthLayoutProps>()
 }
 
 .brand-name {
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-title);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-h3);
+  font-weight: var(--ds-w-strong);
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -88,9 +88,9 @@ defineProps<AuthLayoutProps>()
   align-items: center;
   min-height: 640px;
   padding: 48px;
-  color: var(--jp-color-surface);
-  background: var(--jp-color-text);
-  border: 1px solid var(--jp-color-text);
+  color: var(--ds-bg);
+  background: var(--ds-fg);
+  border: 1px solid var(--ds-fg);
 }
 
 .auth-context-copy {
@@ -108,8 +108,8 @@ defineProps<AuthLayoutProps>()
 .auth-context-title {
   max-width: 10em;
   margin: 0;
-  font-size: var(--jp-font-size-display);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h2);
+  font-weight: var(--ds-w-medium);
   line-height: 1.45;
   text-wrap: balance;
 }
@@ -120,8 +120,8 @@ defineProps<AuthLayoutProps>()
   justify-content: center;
   min-height: 640px;
   padding: 48px;
-  background: var(--jp-color-surface);
-  border: 1px solid var(--jp-color-hairline);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-line);
   border-left: 0;
 }
 
@@ -131,16 +131,16 @@ defineProps<AuthLayoutProps>()
 
 .auth-panel-title {
   margin: 0;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-display);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-h2);
+  font-weight: var(--ds-w-medium);
   line-height: 1.33;
 }
 
 .auth-panel-description {
   margin: 8px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
@@ -161,9 +161,9 @@ defineProps<AuthLayoutProps>()
 .auth-content :deep(.auth-form .el-form-item__label) {
   height: auto;
   margin-bottom: 6px;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-body);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-ui);
+  font-weight: var(--ds-w-medium);
   line-height: 1.5;
 }
 
@@ -171,19 +171,19 @@ defineProps<AuthLayoutProps>()
   min-height: 40px;
   outline: 2px solid transparent;
   outline-offset: 1px;
-  box-shadow: 0 0 0 1px var(--jp-color-hairline) inset;
+  box-shadow: 0 0 0 1px var(--ds-line) inset;
 }
 
 .auth-content :deep(.auth-form .el-input__wrapper.is-focus) {
-  outline-color: var(--jp-color-accent);
-  box-shadow: 0 0 0 1px var(--jp-color-accent) inset;
+  outline-color: var(--ds-accent);
+  box-shadow: 0 0 0 1px var(--ds-accent) inset;
 }
 
 .auth-content :deep(.auth-field-help) {
   display: block;
   margin-top: 4px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   line-height: 1.5;
 }
 
@@ -201,12 +201,12 @@ defineProps<AuthLayoutProps>()
 }
 
 .auth-content :deep(.auth-link) {
-  color: var(--jp-color-accent);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-accent);
+  font-size: var(--ds-text-ui);
 }
 
 .auth-content :deep(.auth-link:focus-visible) {
-  outline: 2px solid var(--jp-color-accent);
+  outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 
@@ -226,8 +226,8 @@ defineProps<AuthLayoutProps>()
   flex: 0 0 120px;
   width: 120px;
   height: 40px;
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
   object-fit: contain;
 }
 
@@ -238,13 +238,13 @@ defineProps<AuthLayoutProps>()
 
 @media (hover: hover) {
   .auth-content :deep(.auth-form .el-input__wrapper:hover:not(.is-focus)) {
-    box-shadow: 0 0 0 1px var(--jp-color-text-muted) inset;
+    box-shadow: 0 0 0 1px var(--ds-muted) inset;
   }
 }
 
 .auth-context,
 .auth-panel {
-  animation: auth-reveal 180ms ease-out both;
+  animation: auth-reveal var(--ds-dur-base) var(--ds-ease-out) both;
 }
 
 .auth-panel {
@@ -289,14 +289,14 @@ defineProps<AuthLayoutProps>()
 
   .auth-context-title {
     max-width: 12em;
-    font-size: var(--jp-font-size-title);
+    font-size: var(--ds-text-h3);
   }
 
   .auth-panel {
     min-height: auto;
     padding: 32px 24px;
     border-top: 0;
-    border-left: 1px solid var(--jp-color-hairline);
+    border-left: 1px solid var(--ds-line);
   }
 
   .auth-content :deep(.auth-form .el-input__wrapper),

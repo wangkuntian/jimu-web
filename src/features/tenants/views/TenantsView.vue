@@ -652,7 +652,7 @@ async function onDelete(row: Tenant): Promise<void> {
 
 .request-id {
   margin: 12px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 </style>

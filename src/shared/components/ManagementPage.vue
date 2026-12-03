@@ -176,23 +176,23 @@ const emit = defineEmits<{
 
 .management-eyebrow {
   margin: 0 0 8px;
-  color: var(--jp-color-accent);
-  font-size: var(--jp-font-size-caption);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-accent);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-w-medium);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .management-heading h1 {
-  font-size: var(--jp-font-size-display);
-  font-weight: var(--jp-font-weight-emphasis);
+  font-size: var(--ds-text-h2);
+  font-weight: var(--ds-w-medium);
   line-height: 1.33;
 }
 
 .management-lead {
   margin: 8px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
@@ -202,9 +202,9 @@ const emit = defineEmits<{
   gap: 16px;
   align-items: flex-end;
   padding: 16px;
-  background: var(--jp-color-surface);
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .management-filters :deep(.el-form-item) {
@@ -216,8 +216,8 @@ const emit = defineEmits<{
 .management-filters :deep(.el-form-item__label) {
   height: auto;
   margin-bottom: 8px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   line-height: 1.5;
 }
 
@@ -259,9 +259,9 @@ const emit = defineEmits<{
 .management-table-scroll {
   margin-top: 16px;
   overflow-x: auto;
-  background: var(--jp-color-surface);
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .management-footer {
@@ -278,27 +278,27 @@ const emit = defineEmits<{
 
 .management-pagination :deep(.el-pagination__total) {
   margin-right: 8px;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .management-pagination :deep(.btn-prev),
 .management-pagination :deep(.btn-next),
 .management-pagination :deep(.el-pager li) {
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
-  background: var(--jp-color-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-bg);
 }
 
 .management-pagination :deep(.el-pager li.is-active) {
-  border-color: var(--jp-color-accent);
-  background: var(--jp-color-accent);
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
 }
 
 .management-request-id {
   margin: 12px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 @media (max-width: 640px) {

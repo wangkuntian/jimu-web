@@ -921,7 +921,7 @@ async function submitPermissions(): Promise<void> {
 }
 
 .role-identity strong {
-  font-weight: var(--jp-font-weight-emphasis);
+  font-weight: var(--ds-w-medium);
 }
 
 .role-identity-title {
@@ -932,15 +932,15 @@ async function submitPermissions(): Promise<void> {
 }
 
 .role-code {
-  color: var(--jp-color-text-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
 }
 
 .role-identity span {
   overflow: hidden;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -985,22 +985,22 @@ async function submitPermissions(): Promise<void> {
 
 .permission-role-name {
   margin: 0;
-  color: var(--jp-color-text);
-  font-size: var(--jp-font-size-subtitle);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-size: var(--ds-text-lead);
+  font-weight: var(--ds-w-medium);
 }
 
 .permission-copy {
   margin: 4px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-body);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
 .permission-count {
   flex: none;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .permission-search {
@@ -1015,14 +1015,14 @@ async function submitPermissions(): Promise<void> {
   display: grid;
   gap: 12px;
   margin-top: 16px;
-  font-size: var(--jp-font-size-body);
+  font-size: var(--ds-text-ui);
   line-height: 1.5;
 }
 
 .permission-group {
   overflow: hidden;
-  border: 1px solid var(--jp-color-hairline);
-  border-radius: var(--jp-radius-control);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
 }
 
 .permission-group-header {
@@ -1031,8 +1031,8 @@ async function submitPermissions(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  background: var(--jp-color-app-bg);
-  border-bottom: 1px solid var(--jp-color-hairline);
+  background: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .permission-group-header > div {
@@ -1041,15 +1041,15 @@ async function submitPermissions(): Promise<void> {
 }
 
 .permission-group-header strong {
-  color: var(--jp-color-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--jp-font-size-caption);
-  font-weight: var(--jp-font-weight-emphasis);
+  color: var(--ds-fg);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-w-medium);
 }
 
 .permission-group-header span {
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 .permission-options {
@@ -1073,8 +1073,8 @@ async function submitPermissions(): Promise<void> {
 
 .request-id {
   margin: 12px 0 0;
-  color: var(--jp-color-text-muted);
-  font-size: var(--jp-font-size-caption);
+  color: var(--ds-muted);
+  font-size: var(--ds-text-xs);
 }
 
 @media (max-width: 640px) {
