@@ -256,3 +256,52 @@ test('renders the no-permission page when the list itself answers 403', async ({
   await expect(page).toHaveURL(/\/admin\/tenants$/)
   await expect(page.getByText('没有访问租户管理的权限')).toBeVisible()
 })
+
+test('sorts tenants from the table header', async ({ page }) => {
+  const urls: string[] = []
+  await page.route(/\/api\/v1\/tenants(\?.*)?$/, (route) => {
+    const url = new URL(route.request().url())
+    urls.push(url.toString())
+    const order = url.searchParams.get('order')
+    const code =
+      url.searchParams.get('sort') === 'code' ? (order === 'asc' ? 'aaa' : 'zzz') : tenant.code
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 0,
+        message: 'ok',
+        data: [{ ...tenant, code }],
+        total: 1,
+        page: 1,
+        page_size: 20,
+      }),
+    })
+  })
+  await page.route(/\/api\/v1\/tenant-plans(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 0,
+        message: 'ok',
+        data: [],
+        total: 0,
+        page: 1,
+        page_size: 100,
+      }),
+    }),
+  )
+  await seedSession(page)
+  await page.goto('/admin/tenants')
+  await expect(page.getByTestId('tenants-table')).toContainText('default')
+
+  const header = page.getByRole('columnheader', { name: /编码/ })
+  await header.locator('.sort-caret.ascending').click()
+  await expect(page.getByTestId('tenants-table')).toContainText('aaa')
+  await header.locator('.sort-caret.descending').click()
+  await expect(page.getByTestId('tenants-table')).toContainText('zzz')
+
+  expect(urls.some((url) => url.includes('sort=code&order=asc'))).toBe(true)
+  expect(urls.some((url) => url.includes('sort=code&order=desc'))).toBe(true)
+})

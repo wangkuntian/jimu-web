@@ -161,14 +161,15 @@ test('manages roles with the shared admin page and replaces permissions', async 
   const systemRow = page.getByRole('row', { name: /平台超级管理员/ })
   await expect(systemRow).toContainText('platform_super_admin')
   await expect(systemRow).toContainText('系统')
-  await expect(systemRow.getByRole('button', { name: '编辑' })).toHaveCount(0)
-  await expect(systemRow.getByRole('button', { name: '停用' })).toHaveCount(0)
-  await expect(systemRow.getByRole('button', { name: '查看权限' })).toBeVisible()
+  await systemRow.getByRole('button', { name: '平台超级管理员的更多操作' }).click()
+  const systemMenu = page.getByRole('menu')
+  await expect(systemMenu.getByRole('menuitem', { name: '查看权限', exact: true })).toBeVisible()
+  await expect(systemMenu.getByRole('menuitem', { name: '编辑', exact: true })).toHaveCount(0)
+  await expect(systemMenu.getByRole('menuitem', { name: '停用', exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
 
-  await page
-    .getByRole('row', { name: /运营管理员/ })
-    .getByRole('button', { name: '权限' })
-    .click()
+  await customRow.getByRole('button', { name: '运营管理员的更多操作' }).click()
+  await page.getByRole('menuitem', { name: '权限', exact: true }).click()
   const drawer = page.locator('.el-drawer').filter({ hasText: '分配权限' })
   await expect(drawer).toBeVisible()
   await expect(drawer.getByText('用户列表')).toBeVisible()
@@ -182,7 +183,8 @@ test('manages roles with the shared admin page and replaces permissions', async 
       permission_ids: [userListPermission.id, userCreatePermission.id],
     })
 
-  await systemRow.getByRole('button', { name: '查看权限' }).click()
+  await systemRow.getByRole('button', { name: '平台超级管理员的更多操作' }).click()
+  await page.getByRole('menuitem', { name: '查看权限', exact: true }).click()
   const readOnlyDrawer = page.locator('.el-drawer').filter({ hasText: '查看权限' })
   await expect(readOnlyDrawer).toBeVisible()
   await expect(readOnlyDrawer.getByText('系统角色的权限由后端维护，不可在此修改')).toBeVisible()

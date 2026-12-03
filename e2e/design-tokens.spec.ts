@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test'
 import { seedSession } from './helpers/session'
 
 /**
- * 验证 Carbon 设计 token 已生效，见
- * docs/superpowers/specs/2026-10-10-jimu-portal-design-system.md
+ * 验证 jimu-dashboard 令牌已生效并覆盖 Element Plus 默认值。
+ * 规范见 DESIGN.md，令牌来源见 src/styles/design-system/tokens.css。
  */
-test('applies the Carbon design tokens over Element Plus', async ({ page }) => {
+test('applies the jimu-dashboard tokens over Element Plus', async ({ page }) => {
   await seedSession(page)
   await page.goto('/admin')
 
@@ -18,18 +18,17 @@ test('applies the Carbon design tokens over Element Plus', async ({ page }) => {
       // Element Plus 自带、本项目不覆盖的变量：用于证明其样式表已加载
       elColorWhite: read('--el-color-white'),
       elFontSizeBase: read('--el-font-size-base'),
-      // 本项目按 Carbon 映射覆盖的变量
+      // 品牌令牌（tokens.css）
+      accent: read('--ds-accent'),
+      textUi: read('--ds-text-ui'),
+      radius: read('--ds-radius'),
+      weightMedium: read('--ds-w-medium'),
+      // 由令牌映射到 Element Plus 的变量
       primary: read('--el-color-primary'),
       primaryLight3: read('--el-color-primary-light-3'),
       textPrimary: read('--el-text-color-primary'),
       fillColorLight: read('--el-fill-color-light'),
-      // DESIGN.md 第 3 节的字号层级（12 / 14 / 16 / 20 / 24px）与字重上限
-      fontSizeCaption: read('--jp-font-size-caption'),
-      fontSizeBody: read('--jp-font-size-body'),
-      fontSizeSubtitle: read('--jp-font-size-subtitle'),
-      fontSizeTitle: read('--jp-font-size-title'),
-      fontSizeDisplay: read('--jp-font-size-display'),
-      fontWeightEmphasis: read('--jp-font-weight-emphasis'),
+      borderRadius: read('--el-border-radius-base'),
     }
   })
 
@@ -37,29 +36,27 @@ test('applies the Carbon design tokens over Element Plus', async ({ page }) => {
   expect(tokens.elColorWhite).toBe('#fff')
   expect(tokens.elFontSizeBase).toBe('14px')
 
-  // Carbon 主色覆盖了 Element Plus 默认的 #409eff
-  expect(tokens.primary).toBe('#0f62fe')
-  // 由主色派生的色阶必须一并重算，否则 hover / 浅底仍是默认蓝
-  expect(tokens.primaryLight3).toBe('#5791fe')
-  expect(tokens.textPrimary).toBe('#161616')
-  expect(tokens.fillColorLight).toBe('#f4f4f4')
+  expect(tokens.accent).toBe('#1f5aa0')
+  expect(tokens.textUi).toBe('0.875rem')
+  expect(tokens.radius).toBe('8px')
+  expect(tokens.weightMedium).toBe('500')
 
-  // 字号只有 token 一处定义，组件不得再写裸字号
-  expect(tokens.fontSizeCaption).toBe('12px')
-  expect(tokens.fontSizeBody).toBe('14px')
-  expect(tokens.fontSizeSubtitle).toBe('16px')
-  expect(tokens.fontSizeTitle).toBe('20px')
-  expect(tokens.fontSizeDisplay).toBe('24px')
-  expect(tokens.fontWeightEmphasis).toBe('600')
+  // 企业蓝覆盖了 Element Plus 默认的 #409eff
+  expect(tokens.primary).toBe('#1f5aa0')
+  // 由主色派生的色阶必须一并重算，否则 hover / 浅底仍是默认蓝
+  expect(tokens.primaryLight3).toBe('#628cbd')
+  expect(tokens.textPrimary).toBe('#0b0d10')
+  expect(tokens.fillColorLight).toBe('#f6f7f9')
+  expect(tokens.borderRadius).toBe('8px')
 })
 
-test('renders the shell with Carbon tokens', async ({ page }) => {
+test('renders the shell with jimu-dashboard tokens', async ({ page }) => {
   await seedSession(page)
   await page.goto('/admin')
 
-  await expect(page.locator('.brand')).toHaveCSS('color', 'rgb(22, 22, 22)')
-  // 品牌名走 16px 小节标题，字重封顶 600（DESIGN.md 不允许 700）
-  await expect(page.locator('.brand')).toHaveCSS('font-size', '16px')
+  await expect(page.locator('.brand')).toHaveCSS('color', 'rgb(11, 13, 16)')
+  // 品牌名是拉丁字标，走 17px 与 600；正文与中文标题封顶 500
+  await expect(page.locator('.brand')).toHaveCSS('font-size', '17px')
   await expect(page.locator('.brand')).toHaveCSS('font-weight', '600')
   await expect(page.locator('.sidebar-menu')).toHaveCSS('font-size', '14px')
 })
