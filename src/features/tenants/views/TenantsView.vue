@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Search } from '@lucide/vue'
+import { Plus, Search } from '@lucide/vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import {
@@ -13,15 +13,18 @@ import {
   updateTenant,
 } from '../api'
 import { buildTenantListQuery, clampPage } from '../params'
-import type { TenantFilters } from '../params'
+import type { TenantFilters, TenantSort, TenantStatusFilter } from '../params'
 import { resolvePlanName } from '../plan-name'
 import { apiResource } from '../../../shared/api/config'
 import { ApiError, ErrorCode } from '../../../shared/api/unwrap'
 import type { Plan, Tenant } from '../../../shared/api/types'
 import { ensureIdentity, getIdentityStatus } from '../../../shared/auth/identity'
 import { hasPermission } from '../../../shared/auth/permission'
+import FilterSegments from '../../../shared/components/FilterSegments.vue'
 import ManagementPage from '../../../shared/components/ManagementPage.vue'
-import ManagementRowActions from '../../../shared/components/ManagementRowActions.vue'
+import RowActionMenu from '../../../shared/components/RowActionMenu.vue'
+import StatusTag from '../../../shared/components/StatusTag.vue'
+import TableEmpty from '../../../shared/components/TableEmpty.vue'
 
 const queryClient = useQueryClient()
 
@@ -166,6 +169,32 @@ function canDelete(row: Tenant): boolean {
 /** 分配套餐按它自己的请求路径判权：`PUT /api/v1/tenants/{id}/plan`。 */
 function canAssignPlan(row: Tenant): boolean {
   return hasPermission(apiResource(`/tenants/${row.id}/plan`), 'PUT')
+}
+
+function hasRowActions(row: Tenant): boolean {
+  return canUpdate(row) || canAssignPlan(row) || canDelete(row)
+}
+
+function onStatusChange(value: string | number): void {
+  filters.status = value as TenantStatusFilter
+  resetPage()
+}
+
+function onSortChange({
+  prop,
+  order,
+}: {
+  prop: string
+  order: 'ascending' | 'descending' | null
+}): void {
+  if (order === null) {
+    filters.sort = 'id'
+    filters.order = 'desc'
+  } else {
+    filters.sort = prop as TenantSort
+    filters.order = order === 'ascending' ? 'asc' : 'desc'
+  }
+  resetPage()
 }
 
 /** 把任意异常归一成「后端文案 + 请求编号」，对话框与消息提示共用。 */
@@ -374,10 +403,8 @@ async function onDelete(row: Tenant): Promise<void> {
     forbidden-description="请让管理员为你的账号分配 /api/v1/tenants 的 GET 权限"
     :error-message="listErrorMessage"
     :error-request-id="listErrorRequestId"
-    empty-description="还没有租户，先创建一个开始管理"
     :total="total"
     :page-size="filters.pageSize"
-    :loading-rows="4"
     @retry-identity="retryIdentity"
     @retry-list="tenantsQuery.refetch()"
     @filter-submit="applyKeyword"
@@ -385,12 +412,14 @@ async function onDelete(row: Tenant): Promise<void> {
     <template #actions>
       <el-button
         v-if="canCreate && viewState === 'table'"
+        class="page-action"
         type="primary"
+        :icon="Plus"
+        aria-label="新建租户"
+        title="新建租户"
         data-test="tenant-create"
         @click="openCreate"
-      >
-        新建租户
-      </el-button>
+      />
     </template>
 
     <template #filters>
@@ -401,7 +430,7 @@ async function onDelete(row: Tenant): Promise<void> {
           class="management-filter-input"
           placeholder="搜索编码或名称"
           clearable
-          @keyup.enter="applyKeyword"
+          @keydown.enter.prevent="applyKeyword"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
@@ -410,52 +439,30 @@ async function onDelete(row: Tenant): Promise<void> {
       </el-form-item>
 
       <el-form-item label="状态">
-        <el-select
-          v-model="filters.status"
+        <FilterSegments
           data-test="tenant-status"
-          class="management-filter-select management-filter-select--narrow"
-          placeholder="全部状态"
-          @change="resetPage"
-        >
-          <el-option label="全部状态" value="" />
-          <el-option label="启用" :value="1" />
-          <el-option label="停用" :value="0" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="排序">
-        <el-select v-model="filters.sort" class="management-filter-select" @change="resetPage">
-          <el-option label="按 ID" value="id" />
-          <el-option label="按编码" value="code" />
-          <el-option label="按创建时间" value="created_at" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="方向">
-        <el-select
-          v-model="filters.order"
-          class="management-filter-select management-filter-select--narrow"
-          @change="resetPage"
-        >
-          <el-option label="降序" value="desc" />
-          <el-option label="升序" value="asc" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item class="management-filter-actions">
-        <el-button data-test="tenant-search" @click="applyKeyword">搜索</el-button>
+          :model-value="filters.status"
+          :options="[
+            { label: '全部', value: '' },
+            { label: '启用', value: 1 },
+            { label: '停用', value: 0 },
+          ]"
+          ariaLabel="租户状态筛选"
+          @update:model-value="onStatusChange"
+        />
       </el-form-item>
     </template>
 
     <template #table>
-      <el-table class="tenants-table" :data="items" row-key="id">
-        <el-table-column prop="code" label="编码" min-width="140" />
+      <el-table class="tenants-table" :data="items" row-key="id" @sort-change="onSortChange">
+        <el-table-column prop="code" label="编码" min-width="140" sortable="custom" />
         <el-table-column prop="name" label="名称" min-width="180" />
         <el-table-column label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
-              {{ scope.row.status === 1 ? '启用' : '停用' }}
-            </el-tag>
+            <StatusTag
+              :tone="scope.row.status === 1 ? 'ok' : 'dim'"
+              :label="scope.row.status === 1 ? '启用' : '停用'"
+            />
           </template>
         </el-table-column>
         <el-table-column label="套餐" min-width="140">
@@ -463,53 +470,41 @@ async function onDelete(row: Tenant): Promise<void> {
             {{ resolvePlanName(scope.row.plan_id, plans) }}
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" min-width="200" />
-        <el-table-column label="操作" width="160" fixed="right">
-          <template #default="scope">
-            <ManagementRowActions
-              v-if="canUpdate(scope.row) || canAssignPlan(scope.row) || canDelete(scope.row)"
-              :label="scope.row.name"
-              :has-more="(canUpdate(scope.row) && canAssignPlan(scope.row)) || canDelete(scope.row)"
+        <el-table-column prop="created_at" label="创建时间" min-width="200" sortable="custom" />
+        <template #empty>
+          <TableEmpty label="还没有租户，先创建一个开始管理">
+            <el-button
+              v-if="canCreate"
+              type="primary"
+              data-test="tenant-create"
+              @click="openCreate"
             >
-              <el-button
-                v-if="canUpdate(scope.row)"
-                text
-                type="primary"
-                @click="openEdit(scope.row)"
-                >编辑</el-button
+              新建租户
+            </el-button>
+          </TableEmpty>
+        </template>
+
+        <el-table-column label="操作" width="88" fixed="right">
+          <template #default="scope">
+            <RowActionMenu v-if="hasRowActions(scope.row)" :label="scope.row.name">
+              <el-dropdown-item v-if="canUpdate(scope.row)" @click="openEdit(scope.row)">
+                编辑
+              </el-dropdown-item>
+              <el-dropdown-item v-if="canAssignPlan(scope.row)" @click="openPlan(scope.row)">
+                分配套餐
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canDelete(scope.row)"
+                divided
+                class="management-action-danger"
+                @click="onDelete(scope.row)"
               >
-              <el-button
-                v-else-if="canAssignPlan(scope.row)"
-                text
-                type="primary"
-                @click="openPlan(scope.row)"
-                >分配套餐</el-button
-              >
-              <template #more>
-                <el-dropdown-item
-                  v-if="canUpdate(scope.row) && canAssignPlan(scope.row)"
-                  @click="openPlan(scope.row)"
-                  >分配套餐</el-dropdown-item
-                >
-                <el-dropdown-item
-                  v-if="canDelete(scope.row)"
-                  divided
-                  class="management-action-danger"
-                  @click="onDelete(scope.row)"
-                  >删除</el-dropdown-item
-                >
-              </template>
-            </ManagementRowActions>
+                删除
+              </el-dropdown-item>
+            </RowActionMenu>
           </template>
         </el-table-column>
       </el-table>
-    </template>
-
-    <template #empty-action>
-      <!-- 空状态的主操作也要按权限渲染：缺 POST 权限时它是注定 403 的动作。 -->
-      <el-button v-if="canCreate" type="primary" data-test="tenant-create" @click="openCreate">
-        新建租户
-      </el-button>
     </template>
 
     <template #dialogs>

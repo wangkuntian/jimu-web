@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Search } from '@lucide/vue'
+import { Plus, Search } from '@lucide/vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import {
@@ -14,14 +14,17 @@ import {
   updateUser,
 } from '../api'
 import { buildUserListQuery } from '../params'
-import type { UserFilters } from '../params'
+import type { UserFilters, UserSort, UserStatusFilter } from '../params'
 import { apiResource } from '../../../shared/api/config'
 import { ApiError, ErrorCode } from '../../../shared/api/unwrap'
 import type { RoleOption, Tenant, User } from '../../../shared/api/types'
 import { ensureIdentity, getIdentityStatus } from '../../../shared/auth/identity'
 import { hasPermission } from '../../../shared/auth/permission'
+import FilterSegments from '../../../shared/components/FilterSegments.vue'
 import ManagementPage from '../../../shared/components/ManagementPage.vue'
-import ManagementRowActions from '../../../shared/components/ManagementRowActions.vue'
+import RowActionMenu from '../../../shared/components/RowActionMenu.vue'
+import StatusTag from '../../../shared/components/StatusTag.vue'
+import TableEmpty from '../../../shared/components/TableEmpty.vue'
 import { clampPage } from '../../tenants/params'
 
 const canView = computed(() => hasPermission(apiResource('/users'), 'GET'))
@@ -137,6 +140,32 @@ function canDelete(row: User): boolean {
 
 function canAssignRoles(row: User): boolean {
   return hasPermission(apiResource(`/users/${row.id}/roles`), 'POST')
+}
+
+function hasRowActions(row: User): boolean {
+  return canUpdate(row) || (canAssignRoles(row) && canListRoleOptions.value) || canDelete(row)
+}
+
+function onStatusChange(value: string | number): void {
+  filters.status = value as UserStatusFilter
+  resetPage()
+}
+
+function onSortChange({
+  prop,
+  order,
+}: {
+  prop: string
+  order: 'ascending' | 'descending' | null
+}): void {
+  if (order === null) {
+    filters.sort = 'id'
+    filters.order = 'desc'
+  } else {
+    filters.sort = prop as UserSort
+    filters.order = order === 'ascending' ? 'asc' : 'desc'
+  }
+  resetPage()
 }
 
 function roleNames(row: User): string {
@@ -416,7 +445,6 @@ async function onDelete(row: User): Promise<void> {
     forbidden-description="请让管理员为你的账号分配 /api/v1/users 的 GET 权限"
     :error-message="listErrorMessage"
     :error-request-id="listErrorRequestId"
-    empty-description="没有找到符合条件的用户"
     :total="total"
     :page-size="filters.pageSize"
     @retry-identity="retryIdentity"
@@ -426,12 +454,14 @@ async function onDelete(row: User): Promise<void> {
     <template #actions>
       <el-button
         v-if="canCreate && viewState === 'table'"
+        class="page-action"
         type="primary"
+        :icon="Plus"
+        aria-label="新建用户"
+        title="新建用户"
         data-test="user-create"
         @click="openCreate"
-      >
-        新建用户
-      </el-button>
+      />
     </template>
 
     <template #filters>
@@ -442,7 +472,7 @@ async function onDelete(row: User): Promise<void> {
           clearable
           placeholder="搜索用户名"
           data-test="user-username-filter"
-          @keyup.enter="applyKeyword"
+          @keydown.enter.prevent="applyKeyword"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
@@ -471,17 +501,17 @@ async function onDelete(row: User): Promise<void> {
       </el-form-item>
 
       <el-form-item label="状态">
-        <el-select
-          v-model="filters.status"
-          class="management-filter-select management-filter-select--narrow"
-          placeholder="全部状态"
+        <FilterSegments
           data-test="user-status-filter"
-          @change="resetPage"
-        >
-          <el-option label="全部状态" value="" />
-          <el-option label="启用" :value="1" />
-          <el-option label="停用" :value="0" />
-        </el-select>
+          :model-value="filters.status"
+          :options="[
+            { label: '全部', value: '' },
+            { label: '启用', value: 1 },
+            { label: '停用', value: 0 },
+          ]"
+          ariaLabel="用户状态筛选"
+          @update:model-value="onStatusChange"
+        />
       </el-form-item>
 
       <el-form-item v-if="tenantOptionsError" class="management-filter-error">
@@ -493,15 +523,11 @@ async function onDelete(row: User): Promise<void> {
           <el-button text type="primary" @click="tenantOptionsQuery.refetch()">重试</el-button>
         </div>
       </el-form-item>
-
-      <el-form-item class="management-filter-actions">
-        <el-button data-test="user-search" @click="applyKeyword">搜索</el-button>
-      </el-form-item>
     </template>
 
     <template #table>
-      <el-table class="users-table" :data="items" row-key="id">
-        <el-table-column label="用户" min-width="220">
+      <el-table class="users-table" :data="items" row-key="id" @sort-change="onSortChange">
+        <el-table-column prop="username" label="用户" min-width="220" sortable="custom">
           <template #default="scope">
             <div class="user-identity">
               <strong>{{ scope.row.username }}</strong>
@@ -520,72 +546,53 @@ async function onDelete(row: User): Promise<void> {
 
         <el-table-column label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
-              {{ scope.row.status === 1 ? '启用' : '停用' }}
-            </el-tag>
+            <StatusTag
+              :tone="scope.row.status === 1 ? 'ok' : 'dim'"
+              :label="scope.row.status === 1 ? '启用' : '停用'"
+            />
           </template>
         </el-table-column>
 
-        <el-table-column prop="created_at" label="创建时间" min-width="190" />
+        <el-table-column prop="created_at" label="创建时间" min-width="190" sortable="custom" />
 
-        <el-table-column label="操作" width="160" fixed="right">
+        <template #empty>
+          <TableEmpty label="没有找到符合条件的用户">
+            <el-button v-if="canCreate" type="primary" data-test="user-create" @click="openCreate">
+              新建用户
+            </el-button>
+          </TableEmpty>
+        </template>
+
+        <el-table-column label="操作" width="88" fixed="right">
           <template #default="scope">
-            <ManagementRowActions
-              v-if="
-                canUpdate(scope.row) ||
-                (canAssignRoles(scope.row) && canListRoleOptions) ||
-                canDelete(scope.row)
-              "
-              :label="scope.row.username"
-              :has-more="
-                (canUpdate(scope.row) &&
-                  ((canAssignRoles(scope.row) && canListRoleOptions) || scope.row.status === 1)) ||
-                canDelete(scope.row)
-              "
-            >
-              <el-button
-                v-if="canUpdate(scope.row)"
-                text
-                type="primary"
-                @click="openEdit(scope.row)"
-                >编辑</el-button
-              >
-              <el-button
-                v-else-if="canAssignRoles(scope.row) && canListRoleOptions"
-                text
-                type="primary"
+            <RowActionMenu v-if="hasRowActions(scope.row)" :label="scope.row.username">
+              <el-dropdown-item v-if="canUpdate(scope.row)" @click="openEdit(scope.row)">
+                编辑
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canAssignRoles(scope.row) && canListRoleOptions"
                 @click="openRoles(scope.row)"
-                >角色</el-button
               >
-              <template #more>
-                <el-dropdown-item
-                  v-if="canUpdate(scope.row) && canAssignRoles(scope.row) && canListRoleOptions"
-                  @click="openRoles(scope.row)"
-                  >分配角色</el-dropdown-item
-                >
-                <el-dropdown-item
-                  v-if="canUpdate(scope.row) && scope.row.status === 1"
-                  @click="onStop(scope.row)"
-                  >停用</el-dropdown-item
-                >
-                <el-dropdown-item
-                  v-if="canDelete(scope.row)"
-                  divided
-                  class="management-action-danger"
-                  @click="onDelete(scope.row)"
-                  >删除</el-dropdown-item
-                >
-              </template>
-            </ManagementRowActions>
+                分配角色
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canUpdate(scope.row) && scope.row.status === 1"
+                @click="onStop(scope.row)"
+              >
+                停用
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canDelete(scope.row)"
+                divided
+                class="management-action-danger"
+                @click="onDelete(scope.row)"
+              >
+                删除
+              </el-dropdown-item>
+            </RowActionMenu>
           </template>
         </el-table-column>
       </el-table>
-    </template>
-
-    <template #empty-action>
-      <el-button v-if="canCreate" type="primary" data-test="user-create" @click="openCreate">
-        新建用户
-      </el-button>
     </template>
 
     <template #dialogs>

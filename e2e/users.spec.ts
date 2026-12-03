@@ -56,23 +56,34 @@ interface CapturedPayloads {
   roles?: unknown
   deleted: string[]
   tenantListUrls: string[]
+  userListUrls: string[]
 }
 
 async function setupUserRoutes(page: Page): Promise<CapturedPayloads> {
-  const payloads: CapturedPayloads = { updates: [], deleted: [], tenantListUrls: [] }
+  const payloads: CapturedPayloads = {
+    updates: [],
+    deleted: [],
+    tenantListUrls: [],
+    userListUrls: [],
+  }
 
   await page.route('**/api/v1/users**', async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
 
     if (request.method() === 'GET') {
+      const url = new URL(request.url())
+      payloads.userListUrls.push(url.toString())
+      const sort = url.searchParams.get('sort')
+      const order = url.searchParams.get('order')
+      const username = sort === 'username' ? (order === 'asc' ? 'alpha' : 'zulu') : user.username
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           code: 0,
           message: 'ok',
-          data: [user],
+          data: [{ ...user, username }],
           total: 1,
           page: 1,
           page_size: 20,
@@ -252,7 +263,8 @@ test('edits, reassigns roles, stops, and deletes a user', async ({ page }) => {
   await page.goto('/admin/users')
   await expect(page.getByTestId('users-table')).toContainText('alice')
 
-  await page.getByRole('button', { name: '编辑', exact: true }).click()
+  await page.getByRole('button', { name: 'alice的更多操作' }).click()
+  await page.getByRole('menuitem', { name: '编辑', exact: true }).click()
   const editDrawer = page.locator('.el-drawer').filter({ hasText: '编辑用户' })
   await editDrawer.getByLabel('邮箱').fill('updated@example.com')
   await editDrawer.getByLabel('手机号').fill('13900000000')
@@ -291,4 +303,84 @@ test('edits, reassigns roles, stops, and deletes a user', async ({ page }) => {
   await page.locator('.el-message-box').getByRole('button', { name: '删除' }).click()
   await expect(page.getByText('用户已删除')).toBeVisible()
   expect(payloads.deleted).toEqual([user.id])
+})
+
+test('filters by status from the segmented control', async ({ page }) => {
+  const payloads = await setupUserRoutes(page)
+  await seedSession(page)
+  await page.goto('/admin/users')
+  await expect(page.getByTestId('users-table')).toContainText('alice')
+
+  await page.getByRole('button', { name: '停用', exact: true }).click()
+  await expect.poll(() => payloads.userListUrls.at(-1) ?? '').toContain('status=0')
+
+  await page.getByRole('button', { name: '全部', exact: true }).click()
+  await expect(page.getByRole('button', { name: '全部', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(payloads.userListUrls[0]).not.toContain('status=')
+})
+
+test('applies the keyword once when Enter is pressed', async ({ page }) => {
+  const payloads = await setupUserRoutes(page)
+  await seedSession(page)
+  await page.goto('/admin/users')
+  await expect(page.getByTestId('users-table')).toContainText('alice')
+
+  const before = payloads.userListUrls.length
+  const input = page.getByPlaceholder('搜索用户名')
+  await input.fill('ali')
+  await input.press('Enter')
+
+  await expect.poll(() => payloads.userListUrls.length).toBe(before + 1)
+  expect(payloads.userListUrls.at(-1)).toContain('username=ali')
+})
+
+test('sorts users from the table header and falls back to the default order', async ({ page }) => {
+  const payloads = await setupUserRoutes(page)
+  await seedSession(page)
+  await page.goto('/admin/users')
+  await expect(page.getByTestId('users-table')).toContainText('alice')
+
+  const header = page.getByRole('columnheader', { name: /用户/ })
+  await header.locator('.sort-caret.ascending').click()
+  await expect(page.getByTestId('users-table')).toContainText('alpha')
+  await header.locator('.sort-caret.descending').click()
+  await expect(page.getByTestId('users-table')).toContainText('zulu')
+  await header.locator('.sort-caret.descending').click()
+  await expect(page.getByTestId('users-table')).toContainText('alice')
+
+  expect(payloads.userListUrls.some((url) => url.includes('sort=username&order=asc'))).toBe(true)
+  expect(payloads.userListUrls.some((url) => url.includes('sort=username&order=desc'))).toBe(true)
+})
+
+test('renders the empty row with the permitted create action', async ({ page }) => {
+  await page.route('**/api/v1/users**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 0, message: 'ok', data: [], total: 0, page: 1, page_size: 20 }),
+    }),
+  )
+  await page.route(/\/api\/v1\/tenants(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 0, message: 'ok', data: [], total: 0, page: 1, page_size: 100 }),
+    }),
+  )
+  await page.route(/\/api\/v1\/roles\/options(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 0, message: 'ok', data: [] }),
+    }),
+  )
+  await seedSession(page)
+  await page.goto('/admin/users')
+
+  await expect(page.getByTestId('users-table')).toContainText('没有找到符合条件的用户')
+  await expect(page.getByTestId('user-create')).toHaveCount(1)
+  await expect(page.getByTestId('users-pagination')).toHaveCount(0)
 })

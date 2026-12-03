@@ -1,11 +1,13 @@
 import { mount } from '@vue/test-utils'
-import ElementPlus, { ElForm, ElPagination } from 'element-plus'
+import ElementPlus, { ElForm, ElSkeleton } from 'element-plus'
 import { describe, expect, it } from 'vitest'
 
 import ManagementPage from '../../src/shared/components/ManagementPage.vue'
+import TablePager from '../../src/shared/components/TablePager.vue'
 
 function mountPage(
   state: 'forbidden' | 'identity-error' | 'loading' | 'error' | 'empty' | 'table',
+  total = 41,
 ) {
   return mount(ManagementPage, {
     props: {
@@ -18,8 +20,7 @@ function mountPage(
       forbiddenDescription: '请分配 /api/v1/users 的 GET 权限',
       errorMessage: '加载用户列表失败',
       errorRequestId: 'req-users',
-      emptyDescription: '没有找到符合条件的用户',
-      total: 41,
+      total,
       page: 1,
       pageSize: 20,
     },
@@ -31,7 +32,6 @@ function mountPage(
         </el-form-item>
       `,
       table: '<div data-test="users-slot-table">alice</div>',
-      'empty-action': '<button data-test="users-empty-action">新建用户</button>',
       dialogs: '<div data-test="users-dialogs">dialog</div>',
     },
     global: {
@@ -53,18 +53,23 @@ describe('ManagementPage', () => {
     expect(wrapper.emitted('filter-submit')).toEqual([[]])
   })
 
-  it('places the compact pager in a footer with the result count first', () => {
+  it('places the shared pager in a footer', () => {
     const wrapper = mountPage('table')
 
     expect(wrapper.find('.management-footer [data-test="users-pagination"]').exists()).toBe(true)
-    expect(wrapper.findComponent(ElPagination).props('layout')).toBe('total, prev, pager, next')
-    expect(wrapper.findComponent(ElPagination).props('pagerCount')).toBe(5)
+    expect(wrapper.findComponent(TablePager).props()).toMatchObject({
+      page: 1,
+      pageSize: 20,
+      total: 41,
+    })
+    expect(wrapper.findComponent(TablePager).props('testId')).toBe('users-pagination')
   })
 
   it('renders pagination totals and navigation labels in Chinese', () => {
     const wrapper = mountPage('table')
 
     expect(wrapper.get('[data-test="users-pagination"]').text()).toContain('共 41 条')
+    expect(wrapper.get('[data-test="users-pagination"]').text()).toContain('20 条/页')
     expect(wrapper.find('button[aria-label="下一页"]').exists()).toBe(true)
   })
 
@@ -85,9 +90,9 @@ describe('ManagementPage', () => {
     expect(wrapper.find('[data-test="users-table"]').text()).toContain('alice')
     expect(wrapper.find('[data-test="users-dialogs"]').exists()).toBe(true)
 
-    const pagination = wrapper.findComponent(ElPagination)
+    const pagination = wrapper.findComponent(TablePager)
     expect(pagination.exists()).toBe(true)
-    pagination.vm.$emit('update:current-page', 2)
+    pagination.vm.$emit('update:page', 2)
     expect(wrapper.emitted('update:page')).toEqual([[2]])
   })
 
@@ -118,9 +123,10 @@ describe('ManagementPage', () => {
     const loading = mountPage('loading')
     expect(loading.find('[data-test="users-filters"]').exists()).toBe(true)
     expect(loading.find('[data-test="users-loading"]').exists()).toBe(true)
+    expect(loading.findComponent(ElSkeleton).props('rows')).toBe(3)
 
-    const empty = mountPage('empty')
-    expect(empty.find('[data-test="users-empty"]').exists()).toBe(true)
-    expect(empty.find('[data-test="users-empty-action"]').exists()).toBe(true)
+    const empty = mountPage('empty', 0)
+    expect(empty.find('[data-test="users-table"]').exists()).toBe(true)
+    expect(empty.find('[data-test="users-pagination"]').exists()).toBe(false)
   })
 })

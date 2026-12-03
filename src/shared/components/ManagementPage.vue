@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
+import TablePager from './TablePager.vue'
+
 type ManagementPageState = 'forbidden' | 'identity-error' | 'loading' | 'error' | 'empty' | 'table'
 
 withDefaults(
@@ -14,7 +16,6 @@ withDefaults(
     forbiddenDescription: string
     errorMessage: string
     errorRequestId?: string
-    emptyDescription: string
     total: number
     page: number
     pageSize: number
@@ -22,7 +23,7 @@ withDefaults(
   }>(),
   {
     errorRequestId: '',
-    loadingRows: 5,
+    loadingRows: 3,
   },
 )
 
@@ -38,7 +39,6 @@ const emit = defineEmits<{
   <section class="management-page" :aria-labelledby="titleId">
     <header class="management-heading">
       <div class="management-heading-copy">
-        <p class="management-eyebrow">Platform</p>
         <h1 :id="titleId">{{ title }}</h1>
         <p class="management-lead">{{ description }}</p>
       </div>
@@ -112,36 +112,19 @@ const emit = defineEmits<{
         </el-button>
       </div>
 
-      <div
-        v-else-if="state === 'empty'"
-        class="management-state"
-        :data-test="`${testIdPrefix}-empty`"
-      >
-        <el-empty :description="emptyDescription">
-          <slot name="empty-action" />
-        </el-empty>
-      </div>
-
       <div v-else class="management-table-scroll" :data-test="`${testIdPrefix}-table`">
         <slot name="table" />
       </div>
 
-      <footer
-        v-if="total > 0 && (state === 'table' || state === 'empty')"
-        class="management-footer"
-      >
+      <footer v-if="total > 0" class="management-footer">
         <el-config-provider :locale="zhCn">
-          <el-pagination
-            class="management-pagination"
-            :data-test="`${testIdPrefix}-pagination`"
-            :current-page="page"
+          <TablePager
+            :page="page"
             :page-size="pageSize"
             :total="total"
-            :pager-count="5"
             :aria-label="`${title}分页`"
-            layout="total, prev, pager, next"
-            background
-            @update:current-page="emit('update:page', $event)"
+            :test-id="`${testIdPrefix}-pagination`"
+            @update:page="emit('update:page', $event)"
           />
         </el-config-provider>
       </footer>
@@ -158,7 +141,7 @@ const emit = defineEmits<{
 
 .management-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 24px;
@@ -174,13 +157,11 @@ const emit = defineEmits<{
   gap: 8px;
 }
 
-.management-eyebrow {
-  margin: 0 0 8px;
-  color: var(--ds-accent);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-w-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.management-heading-actions :deep(.page-action) {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--ds-radius);
 }
 
 .management-heading h1 {
@@ -200,7 +181,7 @@ const emit = defineEmits<{
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  align-items: flex-end;
+  align-items: flex-start;
   padding: 16px;
   background: var(--ds-bg);
   border: 1px solid var(--ds-line);
@@ -230,19 +211,6 @@ const emit = defineEmits<{
   width: 100%;
 }
 
-.management-filters :deep(.management-filter-actions) {
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-
-.management-filters :deep(.management-filter-actions .el-form-item__content) {
-  gap: 8px;
-}
-
-.management-filters :deep(.management-filter-actions .el-button + .el-button) {
-  margin-left: 0;
-}
-
 .management-filters :deep(.management-filter-error) {
   flex-basis: 100%;
   order: 1;
@@ -268,31 +236,6 @@ const emit = defineEmits<{
   display: flex;
   justify-content: flex-end;
   padding: 16px 0;
-}
-
-.management-pagination {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.management-pagination :deep(.el-pagination__total) {
-  margin-right: 8px;
-  color: var(--ds-muted);
-  font-size: var(--ds-text-xs);
-}
-
-.management-pagination :deep(.btn-prev),
-.management-pagination :deep(.btn-next),
-.management-pagination :deep(.el-pager li) {
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius);
-  background: var(--ds-bg);
-}
-
-.management-pagination :deep(.el-pager li.is-active) {
-  border-color: var(--ds-accent);
-  background: var(--ds-accent);
 }
 
 .management-request-id {
@@ -321,59 +264,16 @@ const emit = defineEmits<{
     flex-basis: 100%;
   }
 
-  .management-filters :deep(.management-filter-actions) {
-    align-items: stretch;
-    flex: 1 1 100%;
-    margin-left: 0;
-  }
-
-  .management-filters :deep(.management-filter-actions .el-form-item__content) {
-    margin-left: 0 !important;
-  }
-
-  .management-filters :deep(.management-filter-actions .el-button) {
-    width: 100%;
-  }
-
-  .management-pagination {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    width: 100%;
-  }
-
-  .management-pagination :deep(.el-pagination__total) {
-    grid-column: 1 / -1;
-    justify-self: end;
-    margin: 0;
-  }
-
-  .management-pagination :deep(.btn-prev),
-  .management-pagination :deep(.btn-next),
-  .management-pagination :deep(.el-pager) {
-    margin: 0;
-  }
-
-  .management-pagination :deep(.el-pager) {
-    justify-content: center;
-  }
-
-  .management-pagination :deep(.el-pager li:not(.is-active)) {
-    display: none;
-  }
-
-  .management-pagination :deep(.el-pager li) {
-    flex-shrink: 0;
-    margin: 0;
-  }
-
   .management-filters :deep(.el-input__wrapper),
   .management-filters :deep(.el-select__wrapper),
-  .management-page :deep(.el-button),
-  .management-pagination :deep(.btn-prev),
-  .management-pagination :deep(.btn-next),
-  .management-pagination :deep(.el-pager li) {
+  .management-page :deep(.el-button:not(.page-action)) {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  .management-heading-actions :deep(.page-action) {
+    width: 44px;
+    height: 44px;
   }
 }
 </style>
