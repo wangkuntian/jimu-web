@@ -193,7 +193,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AuthLayout panel-title="创建账号" panel-description="填写信息以创建你的 Jimu Hub 账号。">
+  <AuthLayout panel-title="创建账号" panel-description="填写账号信息，注册后返回登录页。">
     <div v-if="errorMessage || validationSummary" class="auth-alert-stack">
       <div
         v-if="validationSummary"
