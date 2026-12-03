@@ -157,7 +157,7 @@ CI 的 `API Contract` job 除 `bun run api:check` 外还运行 `scripts/check_co
 - 租户或角色写入成功后同时失效 `['tenants']`/`['roles']` 与 `['users']` 查询缓存，避免用户表格在 staleTime 内继续显示旧租户名或角色名。删除用户后额外失效 `['roles']`，删除租户后额外失效 `['roles']`，让后端清理出的角色关联立即反映在角色管理页。
 - `/admin/users`、`/admin/roles` 与 `/admin/tenants` 共用 `src/shared/components/ManagementPage.vue`：筛选字段采用上置标签、统一宽度与底部对齐，搜索和新建分区，新建位于页头右侧；分页在列表底部右对齐，统一中文总数、页码与前后页按钮，窄屏自动换行。加载/错误/空/无权限状态与分页纠偏逻辑保持不变。
 - 三页共用 `src/shared/components/ManagementRowActions.vue`：固定右侧操作列，用户与租户优先显示编辑，角色优先显示权限；其余动作归入点击展开的“更多”菜单。每个入口仍独立按权限渲染，系统角色只读限制不变；删除使用分隔线和明确文案区分，继续二次确认，菜单支持键盘打开、方向键导航与 Escape 关闭并返回触发按钮。
-- Element Plus 已接入，主题变量按 Carbon 设计 token 覆盖；认证页、双工作台、用户管理、角色管理与租户管理均使用其菜单、表单、表格与提示组件。
+- Element Plus 已接入，主题变量按 `jimu-dashboard` 设计体系的 token 覆盖；认证页、双工作台、用户管理、角色管理与租户管理均使用其菜单、表单、表格与提示组件。
 - API 契约转换、类型生成、格式化、lint、类型检查、单测、E2E 和构建均有独立 CLI。
 
 ## 后续首版目标
@@ -185,6 +185,7 @@ Workspace
 
 ```text
 jimu-web/
+├── .design-system/     # 设计体系选型（jimu-ds 读取；令牌副本在 src/styles）
 ├── .github/            # CI 与发布 workflow、PR / issue 模板、dependabot
 ├── contracts/          # 固定的 Swagger 来源、OpenAPI 3 派生物和后端提交
 ├── docs/               # 贡献指南、版本日志、设计文档和实现计划
@@ -199,7 +200,7 @@ jimu-web/
 │   ├── shared/api/      # 生成的 API 类型、client、信封解包与载荷视图模型
 │   ├── shared/auth/     # 会话存储与刷新
 │   ├── shared/components/ # 管理台列表页等跨能力复用组件
-│   ├── styles/          # 全局样式与设计 token
+│   ├── styles/          # 全局样式、设计令牌副本与 Element Plus 映射
 │   └── views/           # 当前静态壳页面
 ├── tests/               # Vitest 单元测试
 ├── DESIGN.md            # 设计规范（编码 agent 读取）
@@ -209,7 +210,7 @@ jimu-web/
 ## 验证方式
 
 - Vitest 覆盖信封解包（2xx 与真实非 2xx 业务码）、会话读写与单飞刷新、401 重试、路由守卫与会话失效跳转、工作台判定与最近选择持久化、用户/租户/角色/权限/套餐字符串 ID、登录页错误码分支、注册页开关与载荷、租户与角色列表 query 构造、用户查询与写操作、角色创建/编辑/停用、套餐分配时完整传递雪花 ID、权限目录分页、角色权限回显与整体替换、共享管理页的状态与插槽契约，以及三张管理页的权限、四态、筛选与分页纠偏。
-- Playwright 覆盖 `/hub` 分流与最近工作台恢复、管理面越权回退、旧路由重定向、管理员工作概览、用户工作区、可展开/收起且权限驱动的侧边栏、822px 双栏与窄屏单列布局，以及 Carbon 设计 token 是否按预期覆盖 Element Plus 默认值。
+- Playwright 覆盖 `/hub` 分流与最近工作台恢复、管理面越权回退、旧路由重定向、管理员工作概览、用户工作区、可展开/收起且权限驱动的侧边栏、822px 双栏与窄屏单列布局，以及 jimu-dashboard 设计 token 是否按预期覆盖 Element Plus 默认值。
 - Playwright 另覆盖：认证页品牌与表单状态、窄屏布局、未登录访问受保护路由的重定向与登录后回跳、按错误码揭示 TOTP 字段、凭据被拒时的错误提示、租户列表渲染、套餐加载失败与重试、用户列表与创建/编辑/角色/停用交互、active-only 租户创建选项、角色列表与权限分组分配，以及无权限（本地缺权限与后端 `403` 两种来源）渲染无权限页且留在当前页面。
 - 真机链路（真实后端）由 `E2E_REAL_BACKEND=1` 门控，见「本地真机联调」；默认不跑也不需要在 CI 上跑。
 - `bun run check` 是本地质量门禁；CI 把它拆成 `Quality & Tests`（node 22/24 矩阵）、`API Contract`、`Build` 三个并行 job，E2E 单列，最后由聚合检查 `CI Gate` 收口。
@@ -224,5 +225,6 @@ jimu-web/
 - [平台用户管理与双工作台设计](docs/superpowers/specs/2026-10-23-platform-user-management-design.md)
 - [平台角色管理与权限分配](docs/superpowers/specs/2026-10-26-role-management.md)
 - [设计规范 DESIGN.md](DESIGN.md)
-- [设计系统来源与 UI 规范](docs/superpowers/specs/2026-10-10-jimu-portal-design-system.md)
+- 设计体系 jimu-dashboard（`jimu-design` 库；令牌副本在 `src/styles/design-system/`）
+- [设计系统来源与 UI 规范（历史：Carbon 选型）](docs/superpowers/specs/2026-10-10-jimu-portal-design-system.md)
 - [初始化实现计划](docs/superpowers/plans/2026-09-20-jimu-web-bootstrap.md)
